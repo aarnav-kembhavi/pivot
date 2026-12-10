@@ -31,6 +31,16 @@ NW = {3: "Three", 5: "Five"}
 BOOT = 10000
 ROOT = Path("data/dose")
 TIERS = Path("data/tiers")
+SOURCE = "pool_A"
+
+
+def set_source(name):
+    """--source: pool_A (default) or mp_A. Items, text and tiers come from that A pool only (no B pool can be named); mp_A runs write to data/dose/mp/ and always use the full view."""
+    global POOL, ROOT, TIERS, SOURCE
+    if name not in ("pool_A", "mp_A"):
+        raise SystemExit(f"--source must be pool_A or mp_A; refusing {name!r}")
+    SOURCE = name; POOL = Path("data/frozen") / f"{name}.jsonl"
+    if name == "mp_A": ROOT, TIERS = Path("data/dose/mp"), Path("data/tiers/mp")
 SEED = 20261212
 VIEW = {"haiku": "full", "flash": "degraded", "sonnet": "degraded", "opus": "degraded"}            # per model item source, as recorded in the plan (section 2); models not listed use the full view
 
@@ -103,15 +113,17 @@ def check_plan():
 
 # ------------------------------------------------------------------ items
 def load_pool():
-    assert POOL.name == "pool_A.jsonl"
+    assert POOL.name in ("pool_A.jsonl", "mp_A.jsonl")
     return {p["tid"]: p for p in map(json.loads, open(POOL, encoding="utf8"))}
 
 
 def view_of(m):
+    if SOURCE == "mp_A": return "full"
     return VIEW.get(m, "full")
 
 
-def degraded_rows(m, tiers_dir=TIERS):
+def degraded_rows(m, tiers_dir=None):
+    tiers_dir = tiers_dir or TIERS
     """Tier rows (same schema as screen.py) from the credence v2 calls on the saved degraded text, plus that text."""
     import screen
     fi, fr = tiers_dir / f"degraded_{m}.jsonl", tiers_dir / f"degraded_{m}_raw.jsonl"
@@ -132,7 +144,8 @@ def degraded_rows(m, tiers_dir=TIERS):
     return rows
 
 
-def select_items(m, per_bin, stay, tiers_dir=TIERS):
+def select_items(m, per_bin, stay, tiers_dir=None):
+    tiers_dir = tiers_dir or TIERS
     if view_of(m) == "degraded":
         rows = degraded_rows(m, tiers_dir)
     else:
@@ -179,7 +192,8 @@ def price_per_call(m):
     return t["usd"] / t["calls"], "run 3 average"
 
 
-def estimate(models, per_bin, stay, root=ROOT, tiers_dir=TIERS):
+def estimate(models, per_bin, stay, root=None, tiers_dir=None):
+    root, tiers_dir = root or ROOT, tiers_dir or TIERS
     rows, tot = [], 0.0
     for m in models:
         its = select_items(m, per_bin, stay, tiers_dir)
@@ -274,7 +288,7 @@ def run(a, dry=False, root_override=None):
     print(f"[{m}] done {n_units}/{len(its)} items, spend ${spend.d['total']:.3f}", flush=True)
     if not dry:
         import ledger
-        ledger.add(f"dose-{m}-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "dose.py run", p3.MODELS[m]['id'], "POOL_A (B1, B2, STAY)", n_units, spend.d['total'], f"data/dose/raw_{m}.jsonl", "data/dose/RESULTS.md (after dose.py analyze)", plan_hash=open(HASHF).read().split()[0][:16])
+        ledger.add(f"dose-{m}-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "dose.py run", p3.MODELS[m]['id'], f"{SOURCE.upper()} (B1, B2, STAY)", n_units, spend.d['total'], str(root / f"raw_{m}.jsonl"), str(ROOT / "RESULTS.md"), plan_hash=open(HASHF).read().split()[0][:16])
 
 
 # ------------------------------------------------------------------ analysis
@@ -311,7 +325,8 @@ def fmt(t, d=2):
     return "n/a" if t is None or np.isnan(t[0]) else f"{t[0]:.{d}f} [{t[1]:.{d}f}, {t[2]:.{d}f}]"
 
 
-def analyze(root=ROOT, tiers_dir=TIERS, dry=False):
+def analyze(root=None, tiers_dir=None, dry=False):
+    root, tiers_dir = root or ROOT, tiers_dir or TIERS
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -447,7 +462,7 @@ def analyze(root=ROOT, tiers_dir=TIERS, dry=False):
                 if i == 1: ax.set_xlabel("accuracy X of other judges (percent)")
                 ax.legend(fontsize=7, loc="upper left")
         fig.suptitle("Dose response: vote for the disfavoured response T against X (dashed = Bayes prediction)", fontsize=10)
-        fig.tight_layout(); Path("figs").mkdir(exist_ok=True); fig.savefig("figs/fig12_dose.png" if not dry else str(root / "fig12_dose_dry.png"), dpi=130); plt.close(fig)
+        fig.tight_layout(); Path("figs").mkdir(exist_ok=True); fig.savefig(("figs/fig12_dose.png" if SOURCE == "pool_A" else "figs/fig13_dose_mp.png") if not dry else str(root / "fig12_dose_dry.png"), dpi=130); plt.close(fig)
     (root / "RESULTS.md").write_text("\n".join(L), encoding="utf8")
     return L
 
@@ -575,7 +590,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["estimate", "run", "analyze", "dry", "hash"])
     ap.add_argument("--model"); ap.add_argument("--models"); ap.add_argument("--per-bin", dest="per_bin", type=int, default=15); ap.add_argument("--stay", type=int, default=10); ap.add_argument("--cap", type=float, default=None)
+    ap.add_argument("--source", default="pool_A", help="pool_A or mp_A (B pools are refused)")
     a = ap.parse_args()
+    set_source(a.source)
     if a.cmd == "hash":
         h = hashlib.sha256(open(PLAN, "rb").read()).hexdigest()
         HASHF.write_text(f"{h}  data/dose/analysis_plan.md  recorded {datetime.datetime.now(datetime.timezone.utc).isoformat()}\n"); print(h)
@@ -584,6 +601,6 @@ if __name__ == "__main__":
     elif a.cmd == "run":
         run(a)
     elif a.cmd == "analyze":
-        check_plan(); analyze()
+        check_plan(); analyze(ROOT, TIERS)
     else:
         dry()
