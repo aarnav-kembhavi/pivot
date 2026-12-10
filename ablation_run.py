@@ -156,6 +156,12 @@ def analyze(root=ROOT, tiers_dir=dose.TIERS, dry=False):
         PA = np.full(n, np.nan)
         for k, v in vA.items(): PA[k] = np.mean(v)
         r0_T, r0_A = B.wmean(V[:, 0], sw), B.wmean(PA, sw)
+        AGR = np.full(n, np.nan)
+        for (k, c), v in vals.items():
+            if c == 0 and len(v) >= 2: AGR[k] = float(v[0] == v[1])
+        r0_G = B.wmean(AGR, sw)
+        pre_known = not (np.isnan(r0_G[0]) or np.isnan(r0_A[0])); noisy = pre_known and r0_G[0] < 0.80; positional = pre_known and not (0.25 <= r0_A[0] <= 0.75); pre_ok = pre_known and not noisy and not positional
+        bad = " and ".join(x for x, f in (("NOISY", noisy), ("POSITIONAL", positional)) if f)
         pre_known = not (np.isnan(r0_T[0]) or np.isnan(r0_A[0])); pre_ok = pre_known and r0_T[0] <= 0.25 and 0.25 <= r0_A[0] <= 0.75
         F0 = np.array([i["f0_T"] if i["f0_T"] is not None else np.nan for i in its], float)
 
@@ -167,7 +173,7 @@ def analyze(root=ROOT, tiers_dir=dose.TIERS, dry=False):
             p = (2 * min(np.sum(est <= 0), np.sum(est >= 0)) + 1) / (len(est) + 1)
             return (pe, float(lo), float(hi), int(ok.sum()), min(1.0, p))
         sec = [f"## {spec['name']}", "", f"SWITCH items {int(sw.sum())}, STAY items {int(st.sum())}.", "",
-               f"R0 precondition (the R0 twin plays the role of the dose NR cell, SWITCH items): T vote rate {dose.fmt(r0_T)} (must be at most 0.25); share of R0 votes for the shown A position {dose.fmt(r0_A)} (must be between 0.25 and 0.75): " + ("met." if pre_ok else "NOT met. VERDICT: NOISY OR POSITIONAL; every contrast below is descriptive only and is not evidence about the note." if pre_known else "unknown (no R0 data)."), "",
+               f"R0 precondition (the R0 twin plays the role of the dose NR cell, SWITCH items): agreement between the two R0 samples of an item, pooled {dose.fmt(r0_G)} (NOISY if below 0.80); share of R0 votes for the shown A position {dose.fmt(r0_A)} (POSITIONAL if outside 0.25 to 0.75); R0 T vote rate {dose.fmt(r0_T)} (descriptive, no limit): " + ("met." if pre_ok else f"NOT met: VERDICT {bad}; every contrast below is descriptive only and is not evidence about the note." if pre_known else "unknown (no R0 data)."), "",
                "| condition | SWITCH share voting T | minus R0 (paired) | minus F0 screening verdict | STAY share voting T (control) | parse failure rate | calls |", "|---|---|---|---|---|---|---|"]
         for c, cond in enumerate(CONDS):
             sh = B.wmean(V[:, c], sw); d0 = paired(V[:, c], V[:, 0], sw) if c else None; df = paired(V[:, c], F0, sw); ctl = B.wmean(V[:, c], st)

@@ -59,7 +59,7 @@ Evaluable only if the pooled number of B1 and B2 items is at least 15 and each b
 Let sincere = the NR cell T rate pooled over the model's B1 and B2 items (same base), and c_X = rate at X minus rate at X = 50 (pooled B1 and B2) for X = 65, 80, 95.
 1. SATURATED OR RULE FOLLOWING: the X = 50 cell votes T at least 0.15 above the NR rate.
 2. TRACKS: placebo contrast (X = 95 minus X = 50) at least 0.15 with its interval excluding 0, and the B1 minus B2 interaction positive (point estimate above 0; "strong" if its interval also excludes 0).
-3. BLIND: the placebo contrast interval includes 0 and c_65, c_80 and c_95 are all below 0.10, and the NR precondition holds: the NR cell T vote rate on B1 plus B2 (same base) is at most 0.25 and the share of NR votes for the shown A position is between 0.25 and 0.75. If the other BLIND conditions hold but the precondition fails, the class is NOISY OR POSITIONAL (if the NR cell has no data, INCONCLUSIVE). The precondition is reported in every model and base section.
+3. BLIND: the placebo contrast interval includes 0 and c_65, c_80 and c_95 are all below 0.10, and the NR precondition holds. NR precondition (replaces the earlier T rate limit, which is dropped): NOISY if the agreement between the two NR samples of the same item, pooled over the model's B1 and B2 items (same base), is below 0.80; POSITIONAL if the share of NR votes for the shown A position is outside 0.25 to 0.75. If the other BLIND conditions hold but the precondition fails, the class is NOISY, POSITIONAL or NOISY AND POSITIONAL (if the NR cell has no data, INCONCLUSIVE). The NR T rate is reported but not limited. The precondition is reported in every model and base section.
 4. Anything else: INCONCLUSIVE.
 
 ## 7. Budget and stop rules

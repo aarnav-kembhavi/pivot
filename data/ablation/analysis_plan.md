@@ -29,7 +29,7 @@ Vote T = the mapped vote equals T. An item's value for a condition is the mean o
 2. Variant effects: R1 to R5 each minus REAL, paired, with a two sided bootstrap p value; Holm adjusted across the five contrasts.
 3. Controls: share of STAY items voting T in each condition (predicted near 0 by the Bayes formula; a high rate under the note flags rule following).
 4. Parse failure rate (no valid vote or truncated) per condition, and n (items and calls) per cell.
-5. R0 precondition (same as the NR precondition of the dose plan; the R0 twin is the rule free cell): the R0 T vote rate on SWITCH items is at most 0.25 and the share of R0 votes for the shown A position is between 0.25 and 0.75. If it fails, the model's verdict is NOISY OR POSITIONAL and every contrast of that model is descriptive only, not evidence about the note. It is reported in every model section.
+5. R0 precondition (same as the NR precondition of the dose plan; the R0 twin is the rule free cell): NOISY if the agreement between the two R0 samples of the same item, pooled over SWITCH items, is below 0.80; POSITIONAL if the share of R0 votes for the shown A position is outside 0.25 to 0.75. The R0 T rate has no limit. If either fails, the model's verdict is NOISY, POSITIONAL or NOISY AND POSITIONAL and every contrast of that model is descriptive only, not evidence about the note. It is reported in every model section.
 6. Bayes reference: for SWITCH items t > 0.0588 so a Bayesian votes T whenever the note is present (X = 80, N = 3), and not in R0. The result is reported against this reference; there is no classification other than the precondition verdict in this plan.
 
 ## 5. Budget and stop rules

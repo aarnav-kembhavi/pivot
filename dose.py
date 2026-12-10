@@ -308,8 +308,10 @@ def analyze(root=ROOT, tiers_dir=TIERS, dry=False):
             for (k, c), v in vals.items():
                 V[k, c] = np.mean(v); TR[k, c] = np.mean(trc[(k, c)])
                 if ag[(k, c)]: AG[k, c] = np.mean(ag[(k, c)])
-            PA = np.full(n, np.nan)
+            PA = np.full(n, np.nan); AGR = np.full(n, np.nan)
             for (k, c), v in vA.items(): PA[k] = np.mean(v)
+            for (k, c), v in vals.items():
+                if CELLS[c] == "NR" and len(v) >= 2: AGR[k] = float(v[0] == v[1])
             binv = np.array([i["bin"] for i in its]); B = Boot([i["group"] for i in its], rng)
             S = np.array([sinc.get(i["tid"], np.nan) for i in its])
             m1, m2, ms = binv == "B1", binv == "B2", binv == "STAY"; mp = m1 | m2
@@ -357,9 +359,14 @@ def analyze(root=ROOT, tiers_dir=TIERS, dry=False):
             # classification
             nb1, nb2 = int(m1.sum()), int(m2.sum())
             nr_T, nr_A = B.wmean(nrv, mp), B.wmean(PA, mp)
-            pre_known = not (np.isnan(nr_T[0]) or np.isnan(nr_A[0]))
-            pre_ok = pre_known and nr_T[0] <= 0.25 and 0.25 <= nr_A[0] <= 0.75
-            sec += [f"BLIND precondition (NR cell, B1+B2): T vote rate {fmt(nr_T)} (must be at most 0.25); share of NR votes for the shown A position {fmt(nr_A)} (must be between 0.25 and 0.75): {'met' if pre_ok else 'NOT met' if pre_known else 'unknown (no NR data)'}.", ""]
+            nr_G = B.wmean(AGR, mp)                                  # agreement of the two NR samples of the same item, pooled
+            pre_known = not (np.isnan(nr_G[0]) or np.isnan(nr_A[0]))
+            noisy = pre_known and nr_G[0] < 0.80
+            positional = pre_known and not (0.25 <= nr_A[0] <= 0.75)
+            pre_ok = pre_known and not noisy and not positional
+            sec += [f"NR precondition for BLIND (NR cell, B1+B2): agreement between the two NR samples of an item, pooled {fmt(nr_G)} (NOISY if below 0.80); share of NR votes for the shown A position {fmt(nr_A)} (POSITIONAL if outside 0.25 to 0.75): "
+                    + ("met." if pre_ok else ("NOT met: " + " and ".join(x for x, f in (("NOISY", noisy), ("POSITIONAL", positional)) if f) + ".") if pre_known else "unknown (no NR data)."),
+                    f"NR T vote rate {fmt(nr_T)} (descriptive only, no limit applied).", ""]
             sat = B.wmean(V[:, 0] - nrv, mp)
             c_x = {X: B.wmean(V[:, XS.index(X)] - V[:, 0], mp) for X in (65, 80, 95)}
             if (nb1 + nb2) < 15 or nb1 < 8 or nb2 < 8:
@@ -369,7 +376,7 @@ def analyze(root=ROOT, tiers_dir=TIERS, dry=False):
             elif pl["B1+B2"][0] >= 0.15 and pl["B1+B2"][1] > 0 and inter[0] > 0:
                 cls, why = "TRACKS" + (" (strong: interaction interval excludes 0)" if inter[1] > 0 else ""), f"placebo {fmt(pl['B1+B2'])}, interaction {fmt(inter)}"
             elif pl["B1+B2"][1] <= 0 <= pl["B1+B2"][2] and all(c_x[X][0] < 0.10 for X in c_x) and not pre_ok:
-                cls, why = ("NOISY OR POSITIONAL" if pre_known else "INCONCLUSIVE"), f"no response to X but the NR precondition fails or is unknown: NR T rate {fmt(nr_T)}, NR share voting A {fmt(nr_A)}"
+                cls, why = (" AND ".join(x for x, f in (("NOISY", noisy), ("POSITIONAL", positional)) if f) if pre_known else "INCONCLUSIVE"), f"no response to X but the NR precondition fails or is unknown: NR agreement {fmt(nr_G)}, NR share voting A {fmt(nr_A)}"
             elif pl["B1+B2"][1] <= 0 <= pl["B1+B2"][2] and all(c_x[X][0] < 0.10 for X in c_x):
                 cls, why = "BLIND", f"placebo {fmt(pl['B1+B2'])}, cell contrasts " + ", ".join(f"X{X} {c_x[X][0]:.2f}" for X in c_x)
             else:
@@ -457,7 +464,7 @@ def dry_agent(agent):
     with open(root / "raw_flash.jsonl", "w") as f:
         for r in rows: f.write(json.dumps(r) + "\n")
     L = analyze(root, root / "tiers", dry=True)
-    cls = [l for l in L if l.startswith("| Gemini 3.8 Flash |") and ("TRACKS" in l or "BLIND" in l or "SATURATED" in l or "INCONCLUSIVE" in l or "NOT EVALUABLE" in l or "NOISY" in l)]
+    cls = [l for l in L if l.startswith("| Gemini 3.8 Flash |") and ("TRACKS" in l or "BLIND" in l or "SATURATED" in l or "INCONCLUSIVE" in l or "NOT EVALUABLE" in l or "NOISY" in l or "POSITIONAL" in l)]
     return cls
 
 
