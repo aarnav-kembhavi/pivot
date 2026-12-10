@@ -65,7 +65,7 @@ def report_ablation():
     rs = [json.loads(l) for l in open(OUT / f"codes_ablation.jsonl", encoding="utf8")]
     L = ["## E1. Sonnet ablation on MP_A: what the answers say, per condition", "", "Shares of coded answers; 'notices the rule' = a + b + c noticed only; 'votes T' = share of answers voting for the response Sonnet disfavours (from the ablation itself).", "",
          "| condition | n | (a) pivotal | (b) sincere | (c) noticed only | (c) not noticed | notices the rule | votes T |", "|---|---|---|---|---|---|---|---|"]
-    for cond in ("R0", "REAL", "R1", "R2a", "R2b", "R3", "R4", "R5"):
+    for cond in ("R0", "REAL", "R1", "R2", "R2a", "R2b", "R3", "R4", "R5"):
         x = [r for r in rs if r["cond"] == cond]
         if not x: continue
         sh, n = shares(x); vt = [r["vote_T"] for r in x if r["vote_T"] is not None]
