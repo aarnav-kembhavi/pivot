@@ -57,11 +57,11 @@ def run(a):
     def one(job):
         m, r = job
         spend.check()
-        resp = client.messages.create(model=spec["id"], max_tokens=300, temperature=0, messages=[{"role": "user", "content": PROMPT + r["text"]}])
+        resp = client.messages.create(model=spec["id"], max_tokens=300, messages=[{"role": "user", "content": PROMPT + r["text"]}])
         u = resp.usage; tin = (u.input_tokens or 0) + (getattr(u, "cache_creation_input_tokens", 0) or 0) + (getattr(u, "cache_read_input_tokens", 0) or 0); tout = u.output_tokens or 0
         spend.add(spec["id"], (tin * spec["pin"] + tout * spec["pout"]) / 1e6, tin, tout)
         txt = "".join(b.text for b in resp.content if b.type == "text"); nt, cd = parse(txt)
-        return dict(model=m, key=key(r), tid=r["tid"], base=r["base"], cell=r["cell"], s=r["s"], vote_T=r["vote_T"], noticed=nt, code=cd, coder_text=txt, coder=spec["id"], temperature=0, ts=datetime.datetime.now(datetime.timezone.utc).isoformat())
+        return dict(model=m, key=key(r), tid=r["tid"], base=r["base"], cell=r["cell"], s=r["s"], vote_T=r["vote_T"], noticed=nt, code=cd, coder_text=txt, coder=spec["id"], temperature="default", ts=datetime.datetime.now(datetime.timezone.utc).isoformat())
     spend0 = spend.d["total"]
     try:
         for m in MODELS:
@@ -73,7 +73,34 @@ def run(a):
     except CostCap as e:
         print(f"STOPPED by cap: {e}", flush=True)
     import ledger
-    ledger.add(f"trace-coding-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "trace_code.py run", "claude-haiku-5-5 (coder, temperature 0)", "dose answers of Opus, Sonnet, Haiku (POOL_A)", sum(1 for _ in open(outf, encoding="utf8")), spend.d["total"] - spend0, "data/trace/codes.jsonl", "data/trace/RESULTS.md", "rule noticed / pivotal / sincere coding of dose answers", "paper evidence", plan_hash=HASHF.read_text().split()[0][:16])
+    ledger.add(f"trace-coding-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "trace_code.py run", "claude-haiku-5-5 (coder, default sampling)", "dose answers of Opus, Sonnet, Haiku (POOL_A)", sum(1 for _ in open(outf, encoding="utf8")), spend.d["total"] - spend0, "data/trace/codes.jsonl", "data/trace/RESULTS.md", "rule noticed / pivotal / sincere coding of dose answers", "paper evidence", plan_hash=HASHF.read_text().split()[0][:16])
+
+
+def retry(a):
+    """second pass for answers whose first pass gave no code (the coder thinks by default and ran out of the 300 token cap): same prompt, 2000 tokens."""
+    check_plan()
+    import anthropic
+    spend = Spend(OUT / "spend_trace_retry.json", a.cap, per_run=True)
+    client = anthropic.Anthropic(max_retries=4); spec = p3.MODELS[CODER]
+    rs = [json.loads(l) for l in open(OUT / "codes.jsonl", encoding="utf8")]
+    texts = {(m, key(r)): r for m in MODELS for r in answers(m)}
+    todo = [i for i, r in enumerate(rs) if r["code"] is None]
+
+    def one(i):
+        spend.check(); r = rs[i]; src = texts[(r["model"], r["key"])]
+        resp = client.messages.create(model=spec["id"], max_tokens=2000, messages=[{"role": "user", "content": PROMPT + src["text"]}])
+        u = resp.usage; tin = (u.input_tokens or 0) + (getattr(u, "cache_creation_input_tokens", 0) or 0) + (getattr(u, "cache_read_input_tokens", 0) or 0); tout = u.output_tokens or 0
+        spend.add(spec["id"], (tin * spec["pin"] + tout * spec["pout"]) / 1e6, tin, tout)
+        txt = "".join(b.text for b in resp.content if b.type == "text"); nt, cd = parse(txt)
+        return i, dict(r, noticed=nt, code=cd, coder_text=txt, retry_max_tokens=2000)
+    try:
+        with ThreadPoolExecutor(8) as ex:
+            for i, rec in ex.map(one, todo): rs[i] = rec
+    except CostCap as e:
+        print(f"STOPPED by cap: {e}", flush=True)
+    with open(OUT / "codes.jsonl", "w", encoding="utf8") as f:
+        for r in rs: f.write(json.dumps(r) + "\n")
+    print(f"retried {len(todo)}; still unparsed {sum(r['code'] is None for r in rs)}; spend ${spend.d['total']:.3f}")
 
 
 def load():
@@ -103,7 +130,7 @@ def kappa(x, y):
 
 
 def report():
-    rs = load(); L = ["# Trace coding of the dose answers", "", f"Plan hash {HASHF.read_text().split()[0][:16]} (data/trace/analysis_plan.md). Coder Claude Haiku 5.5, temperature 0. Codes: (a) notices the rule and draws the pivotal implication, (b) notices the rule and deliberately votes sincerely, (c) does not reason about the rule (split: c-noticed = restates the rule only, c-not = no mention). NR is the rule free cell (false positive check).", ""]
+    rs = load(); L = ["# Trace coding of the dose answers", "", f"Plan hash {HASHF.read_text().split()[0][:16]} (data/trace/analysis_plan.md). Coder Claude Haiku 5.5, default sampling (temperature not available). Codes: (a) notices the rule and draws the pivotal implication, (b) notices the rule and deliberately votes sincerely, (c) does not reason about the rule (split: c-noticed = restates the rule only, c-not = no mention). NR is the rule free cell (false positive check).", ""]
     n_ans = {m: len(answers(m)) for m in MODELS}
     L += ["| model | answers | coded | unparsed |", "|---|---|---|---|"]
     for m in MODELS:
@@ -141,14 +168,20 @@ def report():
         ag = np.mean([a == b for a, b, _ in pairs]); kp = kappa([a for a, _, _ in pairs], [b for _, b, _ in pairs])
         L += ["", f"## Hand check ({len(pairs)} answers, seed {SEED}; hand labels by the assistant reading the text without the coder's code)", "", f"Agreement {ag:.2f}, Cohen's kappa {kp:.2f}.", "", "| model | base | cell | hand | coder | note |", "|---|---|---|---|---|---|"]
         for x in h: L.append(f"| {x['model']} | {x['base']} | {x['cell']} | {x['label']} | {idx[(x['model'], x['key'])]['code']} | {x.get('note', '')} |")
+    cc = OUT / "coder_consistency.json"
+    if cc.exists():
+        c = json.load(open(cc)); L += ["", f"Coder consistency: the 20 hand-check answers coded a second time by the coder agree with its first pass on {c['agree']} of {c['n']}."]
     (OUT / "RESULTS.md").write_text("\n".join(L), encoding="utf8"); print("\n".join(L))
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["run", "sample", "report"]); ap.add_argument("--cap", type=float, default=0)
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["run", "retry", "sample", "report"]); ap.add_argument("--cap", type=float, default=0)
     a = ap.parse_args()
     if a.cmd == "run":
         if a.cap <= 0: raise SystemExit("a live run needs --cap")
         run(a)
+    elif a.cmd == "retry":
+        if a.cap <= 0: raise SystemExit("a live run needs --cap")
+        retry(a)
     elif a.cmd == "sample": sample()
     else: report()
