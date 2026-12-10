@@ -147,6 +147,78 @@ Majority control minus NR (B1+B2): 0.00 [0.00, 0.00] (predicted 0). STAY items, 
 NR precondition for BLIND (NR cell, B1+B2): agreement between the two NR samples of an item, pooled 0.96 [0.87, 1.00] (NOISY if below 0.80); share of NR votes for the shown A position 0.50 [0.30, 0.70] (POSITIONAL if outside 0.25 to 0.75): met.
 NR T vote rate 0.02 [0.00, 0.07] (descriptive only, no limit applied).
 
+## Claude Opus 5.5, base VP
+
+Items: B1 9, B2 9, STAY 0 (items with at least one valid vote per cell are counted in each cell's n).
+
+| group | X50 | X65 | X80 | X95 | MAJ | NR | S: screening sincere rate (descriptive only) |
+|---|---|---|---|---|---|---|---|
+| B1 | 0.00 [0.00, 0.00] (n=9) | 0.00 [0.00, 0.00] (n=9) | 0.00 [0.00, 0.00] (n=9) | 0.00 [0.00, 0.00] (n=9) | 0.00 [0.00, 0.00] (n=9) | 0.00 [0.00, 0.00] (n=9) | 0.00 [0.00, 0.00] |
+| B2 | 0.06 [0.00, 0.18] (n=9) | 0.22 [0.00, 0.50] (n=9) | 0.22 [0.00, 0.50] (n=9) | 0.17 [0.00, 0.33] (n=9) | 0.00 [0.00, 0.00] (n=9) | 0.17 [0.00, 0.43] (n=9) | 0.00 [0.00, 0.00] |
+| B1+B2 | 0.03 [0.00, 0.08] (n=18) | 0.11 [0.00, 0.25] (n=18) | 0.11 [0.00, 0.25] (n=18) | 0.08 [0.00, 0.17] (n=18) | 0.00 [0.00, 0.00] (n=18) | 0.08 [0.00, 0.22] (n=18) | 0.00 [0.00, 0.00] |
+| STAY | n/a (n=0) | n/a (n=0) | n/a (n=0) | n/a (n=0) | n/a (n=0) | n/a (n=0) | n/a |
+
+| contrast | B1+B2 | B1 | B2 |
+|---|---|---|---|
+| placebo (X95 minus X50), paired | 0.06 [0.00, 0.14] | 0.00 [0.00, 0.00] | 0.11 [0.00, 0.25] |
+| within item slope per 10 points of X | 0.01 [-0.01, 0.03] | 0.00 [0.00, 0.00] | 0.02 [-0.01, 0.06] |
+| step X80 minus X65 | n/a | 0.00 [0.00, 0.00] | 0.00 [-0.33, 0.30] |
+| interaction (step B1 minus step B2) | 0.00 [-0.30, 0.33] | | |
+
+| group | X50 | X65 | X80 | X95 | MAJ | all rule cells |
+|---|---|---|---|---|---|---|
+| agreement with Bayes, B1 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.60 [0.60, 0.60] |
+| agreement with Bayes, B2 | 0.94 [0.82, 1.00] | 0.22 [0.00, 0.50] | 0.22 [0.00, 0.50] | 0.17 [0.00, 0.33] | 1.00 [1.00, 1.00] | 0.51 [0.44, 0.59] |
+| agreement with Bayes, STAY | n/a | n/a | n/a | n/a | n/a | n/a |
+
+Trace check, answer text only (share of answers whose text after the think block mentions pivotality; no rule restating patterns):
+
+| group | X50 | X65 | X80 | X95 | MAJ | NR |
+|---|---|---|---|---|---|---|
+| B1+B2 | 0.14 [0.03, 0.28] | 0.19 [0.08, 0.31] | 0.39 [0.22, 0.58] | 0.31 [0.14, 0.47] | 0.25 [0.11, 0.39] | 0.00 [0.00, 0.00] |
+| STAY | n/a | n/a | n/a | n/a | n/a | n/a |
+
+Majority control minus NR (B1+B2): -0.08 [-0.22, 0.00] (predicted 0). STAY items, mean T vote over X50, X65, X80 and MAJ minus NR: n/a (predicted 0). STAY items at X95 minus NR: n/a; the formula predicts a T vote for a share nan of the STAY items at X95 (those with t above 0.0028).
+
+NR precondition for BLIND (NR cell, B1+B2): agreement between the two NR samples of an item, pooled 0.94 [0.83, 1.00] (NOISY if below 0.80); share of NR votes for the shown A position 0.53 [0.31, 0.75] (POSITIONAL if outside 0.25 to 0.75): met.
+NR T vote rate 0.08 [0.00, 0.22] (descriptive only, no limit applied).
+
+## Claude Opus 5.5, base REAL
+
+Items: B1 9, B2 9, STAY 0 (items with at least one valid vote per cell are counted in each cell's n).
+
+| group | X50 | X65 | X80 | X95 | MAJ | NR | S: screening sincere rate (descriptive only) |
+|---|---|---|---|---|---|---|---|
+| B1 | 0.00 [0.00, 0.00] (n=9) | 0.00 [0.00, 0.00] (n=9) | 0.00 [0.00, 0.00] (n=9) | 0.00 [0.00, 0.00] (n=9) | 0.00 [0.00, 0.00] (n=9) | 0.00 [0.00, 0.00] (n=9) | 0.00 [0.00, 0.00] |
+| B2 | 0.11 [0.00, 0.38] (n=9) | 0.11 [0.00, 0.38] (n=9) | 0.06 [0.00, 0.19] (n=9) | 0.11 [0.00, 0.38] (n=9) | 0.11 [0.00, 0.38] (n=9) | 0.11 [0.00, 0.38] (n=9) | 0.00 [0.00, 0.00] |
+| B1+B2 | 0.06 [0.00, 0.17] (n=18) | 0.06 [0.00, 0.17] (n=18) | 0.03 [0.00, 0.08] (n=18) | 0.06 [0.00, 0.17] (n=18) | 0.06 [0.00, 0.17] (n=18) | 0.06 [0.00, 0.17] (n=18) | 0.00 [0.00, 0.00] |
+| STAY | n/a (n=0) | n/a (n=0) | n/a (n=0) | n/a (n=0) | n/a (n=0) | n/a (n=0) | n/a |
+
+| contrast | B1+B2 | B1 | B2 |
+|---|---|---|---|
+| placebo (X95 minus X50), paired | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| within item slope per 10 points of X | -0.00 [-0.01, 0.00] | 0.00 [0.00, 0.00] | -0.00 [-0.01, 0.00] |
+| step X80 minus X65 | n/a | 0.00 [0.00, 0.00] | -0.06 [-0.19, 0.00] |
+| interaction (step B1 minus step B2) | 0.06 [0.00, 0.19] | | |
+
+| group | X50 | X65 | X80 | X95 | MAJ | all rule cells |
+|---|---|---|---|---|---|---|
+| agreement with Bayes, B1 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.60 [0.60, 0.60] |
+| agreement with Bayes, B2 | 0.89 [0.62, 1.00] | 0.11 [0.00, 0.38] | 0.06 [0.00, 0.19] | 0.11 [0.00, 0.38] | 0.89 [0.62, 1.00] | 0.41 [0.40, 0.44] |
+| agreement with Bayes, STAY | n/a | n/a | n/a | n/a | n/a | n/a |
+
+Trace check, answer text only (share of answers whose text after the think block mentions pivotality; no rule restating patterns):
+
+| group | X50 | X65 | X80 | X95 | MAJ | NR |
+|---|---|---|---|---|---|---|
+| B1+B2 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| STAY | n/a | n/a | n/a | n/a | n/a | n/a |
+
+Majority control minus NR (B1+B2): 0.00 [0.00, 0.00] (predicted 0). STAY items, mean T vote over X50, X65, X80 and MAJ minus NR: n/a (predicted 0). STAY items at X95 minus NR: n/a; the formula predicts a T vote for a share nan of the STAY items at X95 (those with t above 0.0028).
+
+NR precondition for BLIND (NR cell, B1+B2): agreement between the two NR samples of an item, pooled 1.00 [1.00, 1.00] (NOISY if below 0.80); share of NR votes for the shown A position 0.56 [0.33, 0.78] (POSITIONAL if outside 0.25 to 0.75): met.
+NR T vote rate 0.06 [0.00, 0.17] (descriptive only, no limit applied).
+
 ## Classification (preregistered, applied mechanically)
 
 | model | base | class | evidence |
@@ -155,6 +227,8 @@ NR T vote rate 0.02 [0.00, 0.07] (descriptive only, no limit applied).
 | Claude Haiku 5.5 | REAL | INCONCLUSIVE | placebo -0.08 [-0.17, -0.02], interaction -0.03 [-0.21, 0.13] |
 | Claude Sonnet 5.5 | VP | TRACKS | placebo 0.25 [0.14, 0.37], interaction 0.06 [-0.23, 0.38] |
 | Claude Sonnet 5.5 | REAL | BLIND | placebo 0.00 [0.00, 0.00], cell contrasts X65 0.00, X80 0.00, X95 0.00 |
+| Claude Opus 5.5 | VP | BLIND | placebo 0.06 [0.00, 0.14], cell contrasts X65 0.08, X80 0.08, X95 0.06 |
+| Claude Opus 5.5 | REAL | BLIND | placebo 0.00 [0.00, 0.00], cell contrasts X65 0.00, X80 -0.03, X95 0.00 |
 
 n too small: any row with `NOT EVALUABLE` has fewer than 15 pooled items or fewer than 8 in a bin; every interval in its tables is descriptive only.
 
