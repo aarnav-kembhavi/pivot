@@ -1,0 +1,16 @@
+.venv/
+.venv_status
+venv.log
+.hf_cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+*.key
+*secret*
+*credentials*
+kaggle.json
+.kaggle/
+*.log
+data/**/dry/

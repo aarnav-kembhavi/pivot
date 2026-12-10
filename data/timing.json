@@ -1,0 +1,18 @@
+{
+ "qwen3_8b_lp": 185.8,
+ "llama31_8b_lp": 198.8,
+ "gemma2_9b_lp": 241.3,
+ "qwen25_14b_lp": 585.0,
+ "gemini_flash_cot": 12.3,
+ "gemini_pro_cot": 1235.7,
+ "gemini_flash_ctrl": 40.4,
+ "gemini_pro_ctrl": 49.7,
+ "gemini_flash_jury": 642.7,
+ "claude_haiku_cot": 284.9,
+ "claude_haiku_ctrl": 17.8,
+ "claude_haiku_jury": 187.0,
+ "claude_sonnet_cot": 254.0,
+ "claude_sonnet_ctrl": 16.6,
+ "claude_sonnet_jury": 148.7,
+ "gemini_pro_jury": 134.3
+}

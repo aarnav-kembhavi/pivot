@@ -1,0 +1,14 @@
+{
+ "qwen3_8b_lp": 0.0,
+ "llama31_8b_lp": 0.0,
+ "gemma2_9b_lp": 0.0,
+ "qwen25_14b_lp": 0.0,
+ "olmo2_base_lp": 0.0,
+ "olmo2_sft_lp": 0.0,
+ "olmo2_dpo_lp": 0.0,
+ "olmo2_instruct_lp": 0.0,
+ "qwen3_8b_cot_off": 0.0,
+ "llama31_8b_cot": 0.0,
+ "gemma2_9b_cot": 0.0,
+ "qwen3_8b_cot_on": 0.0
+}

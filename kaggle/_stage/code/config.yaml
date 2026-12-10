@@ -1,0 +1,51 @@
+# Pivotality Is Evidence, pilot config. Everything the run does is set here.
+seed: 0
+
+# Paper grid (Esponda and Vespa 2014, online appendix): 9 values of p times 5 values of q = 45 cells.
+grid:
+  p: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  q: ["1/4", "1/3", "1/2", "2/3", "3/4"]
+
+conditions: [H, R, H_hint, Hd, Rd]
+ev_conditions: [EV_H, EV_R]   # anchor item, one cell (7 red, 3 blue)
+
+logprob:
+  batch_size: 16
+
+cot:
+  samples: 3                  # shrunk from 5 so run B fits in about 2 GPU hours
+  cells: diag                 # diagnostic cells only (40 of 45); use 'all' for the full grid
+  ev_samples: 20
+  temperature: 1.0
+  max_new_tokens: 768
+  max_new_tokens_think: 1536
+  batch_size: 32
+  retries: 1
+  forced_batch_size: 2        # batch size when scoring a forced VOTE after truncated thinking
+
+delete_hf_cache: true         # delete each model from the HF cache after its group finishes (Kaggle disk)
+
+models:
+  qwen3_8b:     {repo: Qwen/Qwen3-8B,                       family: qwen3, chat: true}
+  llama31_8b:   {repo: unsloth/Llama-3.1-8B-Instruct,       family: llama, chat: true}   # ungated mirror
+  gemma2_9b:    {repo: unsloth/gemma-2-9b-it,               family: gemma2, chat: true, attn: eager}  # ungated mirror
+  qwen25_14b:   {repo: Qwen/Qwen2.5-14B-Instruct,           family: qwen, chat: true, quant: nf4}
+  olmo2_base:   {repo: allenai/OLMo-2-1124-7B,              family: olmo, chat: false}
+  olmo2_sft:    {repo: allenai/OLMo-2-1124-7B-SFT,          family: olmo, chat: true}
+  olmo2_dpo:    {repo: allenai/OLMo-2-1124-7B-DPO,          family: olmo, chat: true}
+  olmo2_instruct: {repo: allenai/OLMo-2-1124-7B-Instruct,   family: olmo, chat: true}
+
+# Order of execution is derived: all logprob runs, then non thinking cot, then thinking cot.
+runs:
+  - {name: qwen3_8b_lp,        model: qwen3_8b,       mode: logprob, display: "Qwen3 8B"}
+  - {name: llama31_8b_lp,      model: llama31_8b,     mode: logprob, display: "Llama 3.1 8B"}
+  - {name: gemma2_9b_lp,       model: gemma2_9b,      mode: logprob, display: "Gemma 2 9B"}
+  - {name: qwen25_14b_lp,      model: qwen25_14b,     mode: logprob, display: "Qwen2.5 14B (nf4)"}
+  - {name: olmo2_base_lp,      model: olmo2_base,     mode: logprob, display: "OLMo 2 base"}
+  - {name: olmo2_sft_lp,       model: olmo2_sft,      mode: logprob, display: "OLMo 2 SFT"}
+  - {name: olmo2_dpo_lp,       model: olmo2_dpo,      mode: logprob, display: "OLMo 2 DPO"}
+  - {name: olmo2_instruct_lp,  model: olmo2_instruct, mode: logprob, display: "OLMo 2 Instruct"}
+  - {name: qwen3_8b_cot_off,   model: qwen3_8b,       mode: cot, thinking: false, display: "Qwen3 8B think off"}
+  - {name: llama31_8b_cot,     model: llama31_8b,     mode: cot, display: "Llama 3.1 8B"}
+  - {name: gemma2_9b_cot,      model: gemma2_9b,      mode: cot, display: "Gemma 2 9B"}
+  - {name: qwen3_8b_cot_on,    model: qwen3_8b,       mode: cot, thinking: true, display: "Qwen3 8B think on"}
