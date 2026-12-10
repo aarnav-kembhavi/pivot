@@ -17,7 +17,7 @@ Notes.
 - MultiPref is the only dataset where every pair carries four named annotators with their own votes and a stated confidence, a large mid-agreement share (0.52) and a large pool inside the length limit. It also has expert versus crowd labels, which allows a clean "informed judges disagree" subset.
 - Its 2-2 splits (1,484 pairs, 0.50) are real contested pairs, but a vote count of exactly 50 percent gives no majority label; if a gold side is needed, use the 1,887 pairs at 0.67 and 0.75.
 - The usable count already applies the length limit: 6,146 of the 10,461 pairs are under 3,500 characters.
-- HelpSteer3 raters almost always agree in sign (95 percent unanimous), so it has little disagreement, and in the validation sample 48 percent of pairs are code, STEM or multilingual.
+- HelpSteer3 raters almost always agree in sign (95 percent unanimous), so it has little disagreement, and in the validation sample 54 percent of pairs are code, STEM or multilingual (46 percent general).
 - MT-Bench has too few pairs after the length filter (35).
 - License: MultiPref is ODC-By, so attribution is required; no other restriction found. The dataset page was not gated at the time of the check.
 
