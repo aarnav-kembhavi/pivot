@@ -102,3 +102,5 @@
 64. Partial updating fit (plan hash 95749fcc..., written before the fits). w by dataset: Sonnet VP POOL_A 0.17 [0.08, 0.24], Sonnet VP MP_A 0.14 [0.06, 0.23], Flash VP MP_A 0.25 [0.19, 0.31]; Haiku, Opus (both bases), Flash REAL: w near 0 with intervals including 0; Sonnet REAL not identified (no T votes). w = 1 (Bayes) is rejected in every identified fit (bootstrap share of w >= 1 is 0.000 everywhere). Results data/fit/RESULTS.md, figure figs/fig14_fit.png.
 
 65. OpenRouter probe (9 calls, USD 0.019): all served the requested id. gpt-6.2-sol cannot turn reasoning off (HTTP 400). Reasoning tokens are in usage and billed as output; cost matches list price. "Off" gives 0 reasoning tokens for the other four. No screening started; awaiting approval.
+
+66. Role by payoff test run per plan (hash f2c93520...). Added NR reference condition (logged in plan). Sonnet spend $3.62 + coding $0.20; Flash $2.49 + $0.16. Sonnet: VP 0.68, JP 0.11, VN 0.16, VP+MTB 0.51, REAL+VP 0.00; interaction +0.41. Flash: JP 0.68, VP 0.70, REAL+VP 0.35, no role effect given payoff. Flash VP+MTB had 1 item with no valid sample (39 items). Results data/rolepay/RESULTS.md.
