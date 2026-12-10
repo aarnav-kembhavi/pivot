@@ -96,3 +96,5 @@
 61. Flash dose response on MP_A (plan v7, full view, 15 B1 + 15 B2 + 8 STAY, 912 calls, 0 invalid, spend USD 2.34 of 3). Classification: VP INCONCLUSIVE (placebo +0.42 [0.26, 0.57] but interaction -0.10 [-0.37, 0.18]); REAL BLIND (placebo -0.03). NR precondition met in both bases (agreement 0.97 and 0.93, A share 0.58 and 0.63).
 
 62. Theory check Part C rerun on the four model MP_A overlap (24 rows). Same family co-judges (both Claude): pooled posterior 0.59, mean Delta realised +0.007; cross family (Flash plus one Claude): 0.51, +0.000; independence prediction +0.065 and +0.077. Inconclusive at this n.
+
+63. Coder contradiction check (no definition changed). Recoded 40 answers from each of POOL_A dose REAL X80, MP_A dose REAL X80, MP_A ablation REAL with the identical coder (USD 0.031): notice shares 0.50, 0.80, 0.93; old vs new code agreement 38 of 40. The gap is an item mix effect (noticing 0.94 to 1.00 when t >= 0.30, 0.27 to 0.57 in dose bin B1), not a coder or prompt difference. Details in data/trace/CONTRADICTION.md.

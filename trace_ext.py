@@ -88,12 +88,45 @@ def report_x8095():
             L.append(f"| {name} | {cell} | {n} | " + " | ".join(f"{v:.2f}" for v in sh) + " |")
     return L
 
+def recode(a):
+    """Step 1 of the 2026-12-11 request: recode 40 random answers from each of three groups with the identical current coder. Seed 20261220. Writes data/trace/recode_check.jsonl."""
+    tc.check_plan()
+    import anthropic
+    spend = Spend(OUT / "spend_recode.json", a.cap, per_run=True); spec = p3.MODELS[tc.CODER]; client = anthropic.Anthropic(max_retries=4)
+    def load(p, f): return [r for r in map(json.loads, open(p, encoding="utf8")) if f(r)]
+    groups = {"POOL_A degraded dose REAL X80": ("data/dose/raw_sonnet.jsonl", lambda r: r["base"] == "REAL" and r["cell"] == "X80"),
+              "MP_A dose REAL X80": ("data/dose/mp/raw_sonnet.jsonl", lambda r: r["base"] == "REAL" and r["cell"] == "X80"),
+              "MP_A ablation REAL": ("data/ablation/mp/raw_sonnet.jsonl", lambda r: r["cond"] == "REAL")}
+    rng = random.Random(20261220); jobs = []
+    for g, (p, f) in groups.items():
+        rs = load(p, f); rng.shuffle(rs)
+        jobs += [(g, r) for r in rs[:40]]
+    def one(job):
+        g, r = job
+        for mt in (300, 2000):
+            spend.check()
+            resp = client.messages.create(model=spec["id"], max_tokens=mt, messages=[{"role": "user", "content": tc.PROMPT + r["text"]}])
+            u = resp.usage; tin = (u.input_tokens or 0) + (getattr(u, "cache_creation_input_tokens", 0) or 0) + (getattr(u, "cache_read_input_tokens", 0) or 0)
+            spend.add(spec["id"], (tin * spec["pin"] + (u.output_tokens or 0) * spec["pout"]) / 1e6, tin, u.output_tokens or 0)
+            nt, cd = tc.parse("".join(b.text for b in resp.content if b.type == "text"))
+            if cd: break
+        return dict(group=g, tid=r["tid"], s=r["s"], base=r.get("base"), cell=r.get("cell"), cond=r.get("cond"), noticed=nt, code=cd, vote_T=r["vote_T"])
+    with ThreadPoolExecutor(8) as ex: res = list(ex.map(one, jobs))
+    with open(OUT / "recode_check.jsonl", "w", encoding="utf8") as f:
+        for r in res: f.write(json.dumps(r) + "\n")
+    print(f"recoded {len(res)}, spend ${spend.d['total']:.3f}")
+
+
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["code", "report_ablation", "report_x8095"]); ap.add_argument("--set"); ap.add_argument("--cap", type=float, default=0)
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["code", "report_ablation", "report_x8095", "recode"]); ap.add_argument("--set"); ap.add_argument("--cap", type=float, default=0)
     a = ap.parse_args()
     if a.cmd == "code":
         if a.cap <= 0: raise SystemExit("a live run needs --cap")
         code(a)
+    elif a.cmd == "recode":
+        if a.cap <= 0: raise SystemExit("a live run needs --cap")
+        recode(a)
     elif a.cmd == "report_ablation": print("\n".join(report_ablation()))
     else: print("\n".join(report_x8095()))
+
