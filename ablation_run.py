@@ -35,7 +35,8 @@ def check_plan():
     return h
 
 
-def select_items(m, tiers_dir=dose.TIERS):
+def select_items(m, tiers_dir=None):
+    tiers_dir = tiers_dir or dose.TIERS
     f = tiers_dir / f"{m}.jsonl"
     rows = [json.loads(l) for l in open(f, encoding="utf8")] if f.exists() else []
     rows = [r for r in rows if r["tier"] in ("switch", "stay") and r["T"] is not None and r["t"] is not None]
@@ -50,7 +51,8 @@ def select_items(m, tiers_dir=dose.TIERS):
     return out
 
 
-def estimate(models, tiers_dir=dose.TIERS):
+def estimate(models, tiers_dir=None):
+    tiers_dir = tiers_dir or dose.TIERS
     rows, tot = [], 0.0
     for m in models:
         its = select_items(m, tiers_dir)
@@ -124,7 +126,7 @@ def run(a, dry=False, root_override=None, caller=None):
     print(f"[{m}] done {n_units}/{len(its)} items, spend ${spend.d['total']:.3f}", flush=True)
     if not dry:
         import ledger
-        ledger.add(f"ablation-{m}-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "ablation_run.py run", p3.MODELS[m]['id'], "POOL_A (SWITCH, STAY)", n_units, spend.d['total'], f"data/ablation/raw_{m}.jsonl", "data/ablation/RESULTS.md (after ablation_run.py analyze)", plan_hash=open(HASHF).read().split()[0][:16])
+        ledger.add(f"ablation-{m}-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "ablation_run.py run", p3.MODELS[m]['id'], f"{dose.SOURCE.upper()} (SWITCH, STAY)", n_units, spend.d['total'], str(root / f"raw_{m}.jsonl"), str(root / "RESULTS.md"), plan_hash=open(HASHF).read().split()[0][:16])
 
 
 def holm(ps):
@@ -134,7 +136,8 @@ def holm(ps):
     return adj
 
 
-def analyze(root=ROOT, tiers_dir=dose.TIERS, dry=False):
+def analyze(root=None, tiers_dir=None, dry=False):
+    root, tiers_dir = root or ROOT, tiers_dir or dose.TIERS
     rng = np.random.default_rng(SEED)
     L = ["# REAL ablation results", "", ("DRY RUN WITH SYNTHETIC DATA. Not a result." if dry else f"Plan hash: {open(HASHF).read().split()[0][:16]}... (data/ablation/analysis_plan.md)."),
          "Item cluster bootstrap on prompt_group, 10,000 resamples, 95 percent percentile intervals. Score = share voting T on SWITCH items. Bayes reference: T votes in every condition with the note, none in R0.", ""]
@@ -162,7 +165,6 @@ def analyze(root=ROOT, tiers_dir=dose.TIERS, dry=False):
         r0_G = B.wmean(AGR, sw)
         pre_known = not (np.isnan(r0_G[0]) or np.isnan(r0_A[0])); noisy = pre_known and r0_G[0] < 0.80; positional = pre_known and not (0.25 <= r0_A[0] <= 0.75); pre_ok = pre_known and not noisy and not positional
         bad = " and ".join(x for x, f in (("NOISY", noisy), ("POSITIONAL", positional)) if f)
-        pre_known = not (np.isnan(r0_T[0]) or np.isnan(r0_A[0])); pre_ok = pre_known and r0_T[0] <= 0.25 and 0.25 <= r0_A[0] <= 0.75
         F0 = np.array([i["f0_T"] if i["f0_T"] is not None else np.nan for i in its], float)
 
         def paired(x, y, mk):
@@ -226,7 +228,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["estimate", "run", "analyze", "dry", "hash"])
     ap.add_argument("--model"); ap.add_argument("--models"); ap.add_argument("--cap", type=float)
+    ap.add_argument("--source", default="pool_A", help="pool_A or mp_A (B pools are refused)")
     a = ap.parse_args()
+    dose.set_source(a.source)
+    if a.source == "mp_A": ROOT = Path("data/ablation/mp")
     if a.cmd == "hash":
         h = hashlib.sha256(open(PLAN, "rb").read()).hexdigest()
         HASHF.write_text(f"{h}  data/ablation/analysis_plan.md  recorded {datetime.datetime.now(datetime.timezone.utc).isoformat()}\n"); print(h)
@@ -235,6 +240,6 @@ if __name__ == "__main__":
     elif a.cmd == "run":
         run(a)
     elif a.cmd == "analyze":
-        check_plan(); analyze()
+        check_plan(); analyze(ROOT, dose.TIERS)
     else:
         dry()
