@@ -1,6 +1,7 @@
 """Single driver. `python kaggle_run.py --config config.yaml --out /kaggle/working/data` (or --mock on CPU).
 Order: all logprob runs, then non thinking cot, then thinking cot. Each model is loaded once per group,
 sanity checked in fp16, run, then freed and (optionally) deleted from the HF cache."""
+import datetime
 import argparse
 import gc
 import json
@@ -171,6 +172,9 @@ def main():
         if cfg.get("delete_hf_cache") and not a.mock:
             delete_cache(spec["repo"])
         print(f"  group time {(time.time() - t0) / 60:.1f} min, total {(time.time() - t_all) / 60:.1f} min", flush=True)
+    if a.api:
+        import ledger
+        ledger.add(f"puzzles-{a.spend_file.replace('.json', '')}-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "kaggle_run.py --api", ",".join(sorted({cfg['models'][g[0][1]]['repo'] for g in groups})), "puzzle grid (40 diagnostic cells)", "see raw files", spend.d['total'], str(out / 'raw'), "RESULTS.md / data/claude_puzzle_report.md")
 
 
 if __name__ == "__main__":

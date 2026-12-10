@@ -3,6 +3,7 @@
   python panel3.py judge
   python panel3.py analyze
 Keys come from the environment only: GEMINI_API_KEY, ANTHROPIC_API_KEY."""
+import datetime
 import argparse, json, os, random, sys, time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -284,6 +285,8 @@ def run(a):
         if n_units % 5 == 0:
             print(f"  stage 2: {n_units}/{len(units)} units, spend ${spent():.3f}", flush=True)
     print(f"[{m}] done: {n_units}/{len(units)} units, spend ${spent():.3f}", flush=True)
+    import ledger
+    ledger.add(f"panel3-{m}-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "panel3.py run", MODELS[m]['id'], "dev (150 pairs)", n_units, spent(), f"data/panel3/raw_{m}.jsonl", "PANEL_RESULTS.md")
 
 
 # ------------------------------------------------------------------ trace coding

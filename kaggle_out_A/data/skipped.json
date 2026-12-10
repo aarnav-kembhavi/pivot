@@ -1,6 +1,0 @@
-{
- "olmo2_base@phase0": "OSError: [Errno 30] Read-only file system: '/kaggle/tmp/hf/hub/models--allenai--OLMo-2-1124-7B/blobs/de0b6a357d03676c4986588aaf4dc96afc3f44a0498514961d2b2cfa1940655e.d2ffa082.incomplete'",
- "olmo2_sft@phase0": "OSError: [Errno 30] Read-only file system: '/kaggle/tmp/hf/hub/models--allenai--OLMo-2-1124-7B-SFT'",
- "olmo2_dpo@phase0": "OSError: [Errno 30] Read-only file system: '/kaggle/tmp/hf/hub/models--allenai--OLMo-2-1124-7B-DPO'",
- "olmo2_instruct@phase0": "OSError: [Errno 30] Read-only file system: '/kaggle/tmp/hf/hub/models--allenai--OLMo-2-1124-7B-Instruct'"
-}

@@ -232,6 +232,9 @@ def run(a, dry=False, root_override=None):
     except CostCap as e:
         print(f"[{m}] STOPPED by cap: {e}", flush=True)
     print(f"[{m}] done {n_units}/{len(its)} items, spend ${spend.d['total']:.3f}", flush=True)
+    if not dry:
+        import ledger
+        ledger.add(f"dose-{m}-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "dose.py run", p3.MODELS[m]['id'], "POOL_A (B1, B2, STAY)", n_units, spend.d['total'], f"data/dose/raw_{m}.jsonl", "data/dose/RESULTS.md (after dose.py analyze)", plan_hash=open(HASHF).read().split()[0][:16])
 
 
 # ------------------------------------------------------------------ analysis
@@ -292,18 +295,21 @@ def analyze(root=ROOT, tiers_dir=TIERS, dry=False):
         idx = {i["tid"]: k for k, i in enumerate(its)}
         for base in BASES:
             n = len(its); V = np.full((n, len(CELLS)), np.nan); AG = np.full((n, len(CELLS)), np.nan); TR = np.full((n, len(CELLS)), np.nan)
-            vals = collections.defaultdict(list); ag = collections.defaultdict(list); trc = collections.defaultdict(list)
+            vals = collections.defaultdict(list); ag = collections.defaultdict(list); trc = collections.defaultdict(list); vA = collections.defaultdict(list)
             for r in raw:
                 if r["base"] != base or r["tid"] not in idx: continue
                 k = idx[r["tid"]]; it = its[k]; c = CELLS.index(r["cell"])
                 if r["vote_T"] is None: continue
                 vals[(k, c)].append(r["vote_T"])
+                if r["cell"] == "NR" and r.get("verdict_shown") in ("A", "B"): vA[(k, c)].append(float(r["verdict_shown"] == "A"))
                 pr_ = predicted_T(r["cell"], it["t"])
                 if pr_ is not None: ag[(k, c)].append(float(r["vote_T"] == pr_))
                 trc[(k, c)].append(float(bool(TRACE_RE.search(answer_text(r["text"])))))
             for (k, c), v in vals.items():
                 V[k, c] = np.mean(v); TR[k, c] = np.mean(trc[(k, c)])
                 if ag[(k, c)]: AG[k, c] = np.mean(ag[(k, c)])
+            PA = np.full(n, np.nan)
+            for (k, c), v in vA.items(): PA[k] = np.mean(v)
             binv = np.array([i["bin"] for i in its]); B = Boot([i["group"] for i in its], rng)
             S = np.array([sinc.get(i["tid"], np.nan) for i in its])
             m1, m2, ms = binv == "B1", binv == "B2", binv == "STAY"; mp = m1 | m2
@@ -350,6 +356,10 @@ def analyze(root=ROOT, tiers_dir=TIERS, dry=False):
                     f"STAY items at X95 minus NR: {fmt(stay95)}; the formula predicts a T vote for a share {pred95:.2f} of the STAY items at X95 (those with t above 0.0028).", ""]
             # classification
             nb1, nb2 = int(m1.sum()), int(m2.sum())
+            nr_T, nr_A = B.wmean(nrv, mp), B.wmean(PA, mp)
+            pre_known = not (np.isnan(nr_T[0]) or np.isnan(nr_A[0]))
+            pre_ok = pre_known and nr_T[0] <= 0.25 and 0.25 <= nr_A[0] <= 0.75
+            sec += [f"BLIND precondition (NR cell, B1+B2): T vote rate {fmt(nr_T)} (must be at most 0.25); share of NR votes for the shown A position {fmt(nr_A)} (must be between 0.25 and 0.75): {'met' if pre_ok else 'NOT met' if pre_known else 'unknown (no NR data)'}.", ""]
             sat = B.wmean(V[:, 0] - nrv, mp)
             c_x = {X: B.wmean(V[:, XS.index(X)] - V[:, 0], mp) for X in (65, 80, 95)}
             if (nb1 + nb2) < 15 or nb1 < 8 or nb2 < 8:
@@ -358,6 +368,8 @@ def analyze(root=ROOT, tiers_dir=TIERS, dry=False):
                 cls, why = "SATURATED OR RULE FOLLOWING", f"X50 minus NR {fmt(sat)}"
             elif pl["B1+B2"][0] >= 0.15 and pl["B1+B2"][1] > 0 and inter[0] > 0:
                 cls, why = "TRACKS" + (" (strong: interaction interval excludes 0)" if inter[1] > 0 else ""), f"placebo {fmt(pl['B1+B2'])}, interaction {fmt(inter)}"
+            elif pl["B1+B2"][1] <= 0 <= pl["B1+B2"][2] and all(c_x[X][0] < 0.10 for X in c_x) and not pre_ok:
+                cls, why = ("NOISY OR POSITIONAL" if pre_known else "INCONCLUSIVE"), f"no response to X but the NR precondition fails or is unknown: NR T rate {fmt(nr_T)}, NR share voting A {fmt(nr_A)}"
             elif pl["B1+B2"][1] <= 0 <= pl["B1+B2"][2] and all(c_x[X][0] < 0.10 for X in c_x):
                 cls, why = "BLIND", f"placebo {fmt(pl['B1+B2'])}, cell contrasts " + ", ".join(f"X{X} {c_x[X][0]:.2f}" for X in c_x)
             else:
@@ -440,11 +452,12 @@ def dry_agent(agent):
     for r in rows:
         it = its[r["tid"]]; Ts = shown(pool, it)[1]
         r["vote_T"] = int(rnd.random() < agent_vote(agent, rnd, r["cell"], it["t"], Ts))
-        r["text"] = "answer text\nP(A better): 50\nVERDICT: A"
+        r["verdict_shown"] = Ts if r["vote_T"] else ("B" if Ts == "A" else "A")
+        r["text"] = f"answer text\nP(A better): 50\nVERDICT: {r['verdict_shown']}"
     with open(root / "raw_flash.jsonl", "w") as f:
         for r in rows: f.write(json.dumps(r) + "\n")
     L = analyze(root, root / "tiers", dry=True)
-    cls = [l for l in L if l.startswith("| Gemini 3.8 Flash |") and ("TRACKS" in l or "BLIND" in l or "SATURATED" in l or "INCONCLUSIVE" in l or "NOT EVALUABLE" in l)]
+    cls = [l for l in L if l.startswith("| Gemini 3.8 Flash |") and ("TRACKS" in l or "BLIND" in l or "SATURATED" in l or "INCONCLUSIVE" in l or "NOT EVALUABLE" in l or "NOISY" in l)]
     return cls
 
 

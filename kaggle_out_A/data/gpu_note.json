@@ -1,8 +1,0 @@
-{
- "gpu": {
-  "gpus": [
-   "Tesla T4",
-   "Tesla T4"
-  ]
- }
-}

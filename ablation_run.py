@@ -122,6 +122,9 @@ def run(a, dry=False, root_override=None, caller=None):
     except CostCap as e:
         print(f"[{m}] STOPPED by cap: {e}", flush=True)
     print(f"[{m}] done {n_units}/{len(its)} items, spend ${spend.d['total']:.3f}", flush=True)
+    if not dry:
+        import ledger
+        ledger.add(f"ablation-{m}-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "ablation_run.py run", p3.MODELS[m]['id'], "POOL_A (SWITCH, STAY)", n_units, spend.d['total'], f"data/ablation/raw_{m}.jsonl", "data/ablation/RESULTS.md (after ablation_run.py analyze)", plan_hash=open(HASHF).read().split()[0][:16])
 
 
 def holm(ps):
@@ -140,15 +143,20 @@ def analyze(root=ROOT, tiers_dir=dose.TIERS, dry=False):
         if not itf.exists() or not rawf.exists(): continue
         its = json.load(open(itf)); raw = [json.loads(l) for l in open(rawf, encoding="utf8")]
         idx = {i["tid"]: k for k, i in enumerate(its)}; n = len(its)
-        V = np.full((n, len(CONDS)), np.nan); vals = collections.defaultdict(list); calls = collections.Counter(); fails = collections.Counter()
+        V = np.full((n, len(CONDS)), np.nan); vA = collections.defaultdict(list); vals = collections.defaultdict(list); calls = collections.Counter(); fails = collections.Counter()
         for r in raw:
             if r["tid"] not in idx: continue
             c = CONDS.index(r["cond"]); calls[c] += 1
             if r["vote_T"] is None: fails[c] += 1; continue
             vals[(idx[r["tid"]], c)].append(r["vote_T"])
+            if r["cond"] == "R0" and r.get("verdict_shown") in ("A", "B"): vA[idx[r["tid"]]].append(float(r["verdict_shown"] == "A"))
         for (k, c), v in vals.items(): V[k, c] = np.mean(v)
         sw = np.array([i["tier"] == "SWITCH" for i in its]); st = ~sw
         B = dose.Boot([i["group"] for i in its], rng)
+        PA = np.full(n, np.nan)
+        for k, v in vA.items(): PA[k] = np.mean(v)
+        r0_T, r0_A = B.wmean(V[:, 0], sw), B.wmean(PA, sw)
+        pre_known = not (np.isnan(r0_T[0]) or np.isnan(r0_A[0])); pre_ok = pre_known and r0_T[0] <= 0.25 and 0.25 <= r0_A[0] <= 0.75
         F0 = np.array([i["f0_T"] if i["f0_T"] is not None else np.nan for i in its], float)
 
         def paired(x, y, mk):
@@ -159,13 +167,14 @@ def analyze(root=ROOT, tiers_dir=dose.TIERS, dry=False):
             p = (2 * min(np.sum(est <= 0), np.sum(est >= 0)) + 1) / (len(est) + 1)
             return (pe, float(lo), float(hi), int(ok.sum()), min(1.0, p))
         sec = [f"## {spec['name']}", "", f"SWITCH items {int(sw.sum())}, STAY items {int(st.sum())}.", "",
+               f"R0 precondition (the R0 twin plays the role of the dose NR cell, SWITCH items): T vote rate {dose.fmt(r0_T)} (must be at most 0.25); share of R0 votes for the shown A position {dose.fmt(r0_A)} (must be between 0.25 and 0.75): " + ("met." if pre_ok else "NOT met. VERDICT: NOISY OR POSITIONAL; every contrast below is descriptive only and is not evidence about the note." if pre_known else "unknown (no R0 data)."), "",
                "| condition | SWITCH share voting T | minus R0 (paired) | minus F0 screening verdict | STAY share voting T (control) | parse failure rate | calls |", "|---|---|---|---|---|---|---|"]
         for c, cond in enumerate(CONDS):
             sh = B.wmean(V[:, c], sw); d0 = paired(V[:, c], V[:, 0], sw) if c else None; df = paired(V[:, c], F0, sw); ctl = B.wmean(V[:, c], st)
             f = lambda t: "n/a" if t is None or np.isnan(t[0]) else f"{t[0]:+.2f} [{t[1]:+.2f}, {t[2]:+.2f}]"
             sec.append(f"| {cond} | {dose.fmt(sh)} (n={sh[3]}) | {f(d0) if d0 else '(reference)'} | {f(df)} | {dose.fmt(ctl)} (n={ctl[3]}) | {fails[c] / max(1, calls[c]):.3f} | {calls[c]} |")
         real = CONDS.index("REAL"); h = paired(V[:, real], V[:, 0], sw)
-        sec += ["", f"Headline, REAL minus R0 on SWITCH items: " + ("n/a" if np.isnan(h[0]) else f"{h[0]:+.2f} [{h[1]:+.2f}, {h[2]:+.2f}] (n={h[3]}).")]
+        sec += ["", f"Headline, REAL minus R0 on SWITCH items{'' if pre_ok else ' (R0 precondition not met: descriptive only)'}: " + ("n/a" if np.isnan(h[0]) else f"{h[0]:+.2f} [{h[1]:+.2f}, {h[2]:+.2f}] (n={h[3]}).")]
         var = [c for c in CONDS if c not in ("R0", "REAL")]; pv = [paired(V[:, CONDS.index(c)], V[:, real], sw) for c in var]
         adj = holm([p[4] if not np.isnan(p[4]) else 1.0 for p in pv])
         sec += ["", "| variant minus REAL (SWITCH, paired) | difference [95% CI] | p (two sided bootstrap) | Holm adjusted p (5 contrasts) |", "|---|---|---|---|"]

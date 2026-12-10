@@ -115,6 +115,7 @@ def run(a):
     OUT.mkdir(parents=True, exist_ok=True)
     rawf, tierf = OUT / f"{m}_raw.jsonl", OUT / f"{m}.jsonl"
     spend = Spend(OUT / f"spend_screen_{m}.json", a.cap)
+    spend0 = spend.d['total']
     call = make_dry(m) if a.dry else make_live(m, spend)
     pool = load_pool()
     done = {}
@@ -193,6 +194,9 @@ def run(a):
         rows = write_tiers()
         print(f"[{m}] batch done: {len(rows)} pairs screened, spend ${spend.d['total']:.3f}", flush=True)
     cost_table([m], OUT)
+    if not a.dry:
+        import ledger, hashlib
+        ledger.add(f"screen-{m}-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "screen.py run", p3.MODELS[m]['id'], "POOL_A", len(rows), spend.d['total'] - spend0, f"data/tiers/{m}_raw.jsonl", f"data/tiers/{m}.jsonl", f"{len(rows)} pairs screened in total; SWITCH {sum(r['tier'] == 'switch' for r in rows)}, STAY {sum(r['tier'] == 'stay' for r in rows)}")
 
 
 def cost_table(models, OUT=OUTD):
