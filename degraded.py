@@ -33,9 +33,18 @@ def truncate(text, f):
     return out, len(out.split())
 
 
-def build(models=MODELS):
-    pool = screen.load_pool()[:NPAIRS]
+def assign_fs(npairs):
+    """first 30 pairs: the original seeded balanced shuffle (unchanged); pairs 31 to npairs: a second seeded balanced shuffle (seed + 1), npairs - 30 a multiple of 3."""
     fs = FS * (NPAIRS // len(FS)); random.Random(SEED).shuffle(fs)
+    if npairs > NPAIRS:
+        assert (npairs - NPAIRS) % len(FS) == 0
+        more = FS * ((npairs - NPAIRS) // len(FS)); random.Random(SEED + 1).shuffle(more); fs += more
+    return fs
+
+
+def build(models=MODELS, npairs=NPAIRS):
+    pool = screen.load_pool()[:npairs]
+    fs = assign_fs(npairs)
     recs = []
     for p, f in zip(pool, fs):
         a, na = truncate(p["A"], f); b, nb = truncate(p["B"], f)
@@ -130,8 +139,9 @@ def report():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["build", "run", "report"]); ap.add_argument("--model", choices=MODELS); ap.add_argument("--cap", type=float, default=0)
+    ap.add_argument("--npairs", type=int, default=NPAIRS); ap.add_argument("--models")
     a = ap.parse_args()
-    if a.cmd == "build": build()
+    if a.cmd == "build": build(a.models.split(",") if a.models else MODELS, a.npairs)
     elif a.cmd == "run":
         if a.cap <= 0: raise SystemExit("a live run needs --cap")
         run(a)

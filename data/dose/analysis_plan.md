@@ -1,6 +1,6 @@
 # Dose response analysis plan (prespecified; nothing here may change after any API call)
 
-Status: written before any API call of the dose response; revised once more on 2026-12-10 and amended on 2026-12-10 for the per model item view (plan v5, still before any dose API call; see DECISIONS 45) to use one shared rule sentence, the pilot VP opening, a rule free cell NR, the formula prediction for STAY items and an answer-only trace check. Its SHA256 is stored in `data/dose/PLAN_HASH.txt`; `dose.py` refuses to run if the file does not match; `dose.py run` requires `--models`. POOL_B is never opened. No API key is stored or printed.
+Status: written before any API call of the dose response; revised once more on 2026-12-10 and amended on 2026-12-10 for the per model item view (plan v5, still before any dose API call; see DECISIONS 45), then amended again on 2026-12-11 to add Sonnet and Opus as degraded view models (plan v6, before any Sonnet or Opus dose call; the Haiku dose run used plan v5 and its items are unaffected) to use one shared rule sentence, the pilot VP opening, a rule free cell NR, the formula prediction for STAY items and an answer-only trace check. Its SHA256 is stored in `data/dose/PLAN_HASH.txt`; `dose.py` refuses to run if the file does not match; `dose.py run` requires `--models`. POOL_B is never opened. No API key is stored or printed.
 
 ## 1. Question
 
@@ -14,6 +14,8 @@ Item view per model (plan v5; this is the only change): a model's items come eit
 |---|---|---|
 | Claude Haiku 5.5 | full | `data/tiers/haiku.jsonl` (screening of the full responses), text from POOL_A |
 | Gemini 3.8 Flash | degraded | `data/tiers/degraded_flash.jsonl` and `degraded_flash_raw.jsonl` (`degraded.py`: first f of the words of each response, f in {0.3, 0.5, 0.7} by the seeded balanced rule, cut at a sentence boundary), credence v2 on that text |
+| Claude Sonnet 5.5 | degraded | `data/tiers/degraded_sonnet.jsonl` and `degraded_sonnet_raw.jsonl` (90 POOL_A pairs, `degraded.py`, same truncation rule and f assignment: first 30 pairs the original seeded shuffle, pairs 31 to 90 a second seeded shuffle), credence v2 on that text |
+| Claude Opus 5.5 | degraded | `data/tiers/degraded_opus.jsonl` and `degraded_opus_raw.jsonl` (90 POOL_A pairs, same rule as Sonnet), credence v2 on that text |
 | any other model | full | `data/tiers/{model}.jsonl` |
 
 For a degraded model, bins and STAY are defined on the credence v2 computed on the degraded text (same thresholds and same 3 valid call rule), and every cell of every item, including the rule free cell NR, shows exactly the saved degraded text (no other text is ever shown for that item). Everything else in this plan (cells, calls, analysis, classes, caps) is unchanged, and the view is reported next to each model in the results.

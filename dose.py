@@ -32,7 +32,7 @@ BOOT = 10000
 ROOT = Path("data/dose")
 TIERS = Path("data/tiers")
 SEED = 20261212
-VIEW = {"haiku": "full", "flash": "degraded"}            # per model item source, as recorded in the plan (section 2); models not listed use the full view
+VIEW = {"haiku": "full", "flash": "degraded", "sonnet": "degraded", "opus": "degraded"}            # per model item source, as recorded in the plan (section 2); models not listed use the full view
 
 
 # ------------------------------------------------------------------ prompts
