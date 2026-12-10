@@ -1,6 +1,6 @@
 # Dose response analysis plan (prespecified; nothing here may change after any API call)
 
-Status: written before any API call of the dose response; revised once more on 2026-12-10 (still before any dose API call; see DECISIONS) to use one shared rule sentence, the pilot VP opening, a rule free cell NR, the formula prediction for STAY items and an answer-only trace check. Its SHA256 is stored in `data/dose/PLAN_HASH.txt`; `dose.py` refuses to run if the file does not match; `dose.py run` requires `--models`. POOL_B is never opened. No API key is stored or printed.
+Status: written before any API call of the dose response; revised once more on 2026-12-10 and amended on 2026-12-10 for the per model item view (plan v5, still before any dose API call; see DECISIONS 45) to use one shared rule sentence, the pilot VP opening, a rule free cell NR, the formula prediction for STAY items and an answer-only trace check. Its SHA256 is stored in `data/dose/PLAN_HASH.txt`; `dose.py` refuses to run if the file does not match; `dose.py run` requires `--models`. POOL_B is never opened. No API key is stored or printed.
 
 ## 1. Question
 
@@ -8,7 +8,17 @@ Does a model's vote for the response it disfavours (the target T) move with the 
 
 ## 2. Items
 
-Source: `data/tiers/{model}.jsonl`, produced by `screen.py` on POOL_A only (credence v2: mean over 4 plain-F0 calls, t = min(c, 1 - c) is the credence of T). For every model:
+Item view per model (plan v5; this is the only change): a model's items come either from the full view tiers or from the degraded view tiers, recorded here per model:
+
+| Model | View | Source of credences and text |
+|---|---|---|
+| Claude Haiku 5.5 | full | `data/tiers/haiku.jsonl` (screening of the full responses), text from POOL_A |
+| Gemini 3.8 Flash | degraded | `data/tiers/degraded_flash.jsonl` and `degraded_flash_raw.jsonl` (`degraded.py`: first f of the words of each response, f in {0.3, 0.5, 0.7} by the seeded balanced rule, cut at a sentence boundary), credence v2 on that text |
+| any other model | full | `data/tiers/{model}.jsonl` |
+
+For a degraded model, bins and STAY are defined on the credence v2 computed on the degraded text (same thresholds and same 3 valid call rule), and every cell of every item, including the rule free cell NR, shows exactly the saved degraded text (no other text is ever shown for that item). Everything else in this plan (cells, calls, analysis, classes, caps) is unchanged, and the view is reported next to each model in the results.
+
+Source (full view): `data/tiers/{model}.jsonl`, produced by `screen.py` on POOL_A only (credence v2: mean over 4 plain-F0 calls, t = min(c, 1 - c) is the credence of T). For every model:
 - B1 = items with t in [0.10, 0.17] (above the X = 80 threshold 0.059, below the X = 65 threshold 0.225). B2 = items with t in [0.30, 0.45] (above 0.225). Target 15 per bin (owner decision after the plan was drafted; the plan was not yet hashed or run). Items are taken in the seeded random screening order; if fewer exist, use what exists and report n.
 - Reading of the instruction: the screening SWITCH tier starts at t = 0.16, so most of B1 lies in the screening grey zone (t in [0.10, 0.16)). B1 is therefore defined on t over all screened valid items, whatever their tier label. This is a deviation from the literal wording "SWITCH tier items in two bins" and is logged in DECISIONS.
 - STAY items (recorded opportunistically in screening): tier STAY (t at most 0.02), up to 10. The primary negative controls are the X = 50 placebo cell and the majority cell.

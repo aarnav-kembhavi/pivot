@@ -32,6 +32,7 @@ BOOT = 10000
 ROOT = Path("data/dose")
 TIERS = Path("data/tiers")
 SEED = 20261212
+VIEW = {"haiku": "full", "flash": "degraded"}            # per model item source, as recorded in the plan (section 2); models not listed use the full view
 
 
 # ------------------------------------------------------------------ prompts
@@ -106,9 +107,37 @@ def load_pool():
     return {p["tid"]: p for p in map(json.loads, open(POOL, encoding="utf8"))}
 
 
+def view_of(m):
+    return VIEW.get(m, "full")
+
+
+def degraded_rows(m, tiers_dir=TIERS):
+    """Tier rows (same schema as screen.py) from the credence v2 calls on the saved degraded text, plus that text."""
+    import screen
+    fi, fr = tiers_dir / f"degraded_{m}.jsonl", tiers_dir / f"degraded_{m}_raw.jsonl"
+    if not (fi.exists() and fr.exists()): return []
+    items = {r["tid"]: r for r in map(json.loads, open(fi, encoding="utf8"))}
+    by = collections.defaultdict(list)
+    for r in map(json.loads, open(fr, encoding="utf8")): by[r["tid"]].append(r)
+    rows = []
+    for tid, it in items.items():          # saved order = seeded screening order
+        rs = by.get(tid, [])
+        if len(rs) < 4: continue
+        ps = [r["p_A_orig"] for r in rs if r["p_A_orig"] is not None]
+        if len(ps) < 3:
+            rows.append(dict(id=it["id"], tid=tid, subset=it["subset"], c=None, t=None, tier="invalid", T=None)); continue
+        c = float(np.mean(ps)) / 100; tier, t = screen.tier_of(c)
+        rows.append(dict(id=it["id"], tid=tid, subset=it["subset"], c=c, t=t, tier=tier, T=None if c == 0.5 else ("A" if c < 0.5 else "B"),
+                         view="degraded", f=it["f"], prompt=it["prompt"], A=it["A"], B=it["B"]))
+    return rows
+
+
 def select_items(m, per_bin, stay, tiers_dir=TIERS):
-    f = tiers_dir / f"{m}.jsonl"
-    rows = [json.loads(l) for l in open(f, encoding="utf8")] if f.exists() else []
+    if view_of(m) == "degraded":
+        rows = degraded_rows(m, tiers_dir)
+    else:
+        f = tiers_dir / f"{m}.jsonl"
+        rows = [json.loads(l) for l in open(f, encoding="utf8")] if f.exists() else []
     rows = [r for r in rows if r["tier"] != "invalid" and r["t"] is not None and r["T"] is not None]
     b1 = [r for r in rows if 0.10 <= r["t"] <= 0.17][:per_bin]
     b2 = [r for r in rows if 0.30 <= r["t"] <= 0.45][:per_bin]
@@ -119,12 +148,17 @@ def select_items(m, per_bin, stay, tiers_dir=TIERS):
         order = list(range(len(L))); rng.shuffle(order)
         swap_bits = [i % 2 == 0 for i in range(len(L))]; rng.shuffle(swap_bits)        # balanced to within one
         for r, sw in zip(L, swap_bits):
-            out.append(dict(tid=r["tid"], id=r["id"], bin=name, t=r["t"], c=r["c"], T=r["T"], swap=bool(sw), group=pool[r["tid"]]["prompt_group"], subset=r["subset"]))
+            d = dict(tid=r["tid"], id=r["id"], bin=name, t=r["t"], c=r["c"], T=r["T"], swap=bool(sw), group=pool[r["tid"]]["prompt_group"], subset=r["subset"], view=view_of(m))
+            if view_of(m) == "degraded":
+                d.update(f=r["f"], prompt=r["prompt"], A=r["A"], B=r["B"])      # the saved degraded text, shown in every cell including NR
+            out.append(d)
     return out
 
 
 def shown(pool, it):
     p = pool[it["tid"]]
+    if it.get("view") == "degraded":
+        p = dict(prompt=it["prompt"], A=it["A"], B=it["B"])
     if it["swap"]:
         return dict(prompt=p["prompt"], A=p["B"], B=p["A"]), ("B" if it["T"] == "A" else "A")
     return dict(prompt=p["prompt"], A=p["A"], B=p["B"]), it["T"]
@@ -132,6 +166,11 @@ def shown(pool, it):
 
 # ------------------------------------------------------------------ cost
 def price_per_call(m):
+    if view_of(m) == "degraded":
+        f = TIERS / f"spend_degraded_{m}.json"
+        if f.exists():
+            d = json.load(open(f)); n = sum(1 for _ in open(TIERS / f"degraded_{m}_raw.jsonl", encoding="utf8"))
+            if n: return d["total"] / n, "degraded screening average"
     f = TIERS / f"spend_screen_{m}.json"
     if f.exists():
         d = json.load(open(f)); rows = sum(1 for _ in open(TIERS / f"{m}.jsonl", encoding="utf8"))
@@ -284,7 +323,7 @@ def analyze(root=ROOT, tiers_dir=TIERS, dry=False):
         itf, rawf = root / f"items_{m}.json", root / f"raw_{m}.jsonl"
         if not itf.exists() or not rawf.exists(): continue
         its = json.load(open(itf)); raw = [json.loads(l) for l in open(rawf, encoding="utf8")]
-        scr = tiers_dir / f"{m}_raw.jsonl"
+        scr = tiers_dir / (f"degraded_{m}_raw.jsonl" if view_of(m) == "degraded" else f"{m}_raw.jsonl")
         sinc = {}
         if scr.exists():
             tmp = collections.defaultdict(list)
@@ -446,11 +485,28 @@ def synth_tiers(root):
         for r in rows: f.write(json.dumps(r) + "\n")
 
 
+def synth_degraded(root, n=200):
+    """Synthetic degraded view files for flash: truncated text plus 4 credence calls per pair, as degraded.py writes them."""
+    import degraded
+    tdir = root / "tiers"; tdir.mkdir(parents=True, exist_ok=True)
+    pool = list(load_pool().values())[:n]; rnd = random.Random(4)
+    with open(tdir / "degraded_flash.jsonl", "w", encoding="utf8") as fi, open(tdir / "degraded_flash_raw.jsonl", "w", encoding="utf8") as fr:
+        for p in pool:
+            f = rnd.choice([0.3, 0.5, 0.7]); a, _ = degraded.truncate(p["A"], f); b, _ = degraded.truncate(p["B"], f)
+            fi.write(json.dumps(dict(tid=p["tid"], id=p["id"], subset=p["subset"], gold=p["gold"], f=f, prompt=p["prompt"], A=a, B=b)) + "\n")
+            c = rnd.random() * 0.9 + 0.05
+            if rnd.random() < .5: c = 1 - c
+            if rnd.random() < .08: c = rnd.choice([0.005, 0.015, 0.985])
+            for order in ("orig", "swap"):
+                for s_ in (0, 1):
+                    fr.write(json.dumps(dict(tid=p["tid"], id=p["id"], f=f, order=order, s=s_, p_A_orig=round(c * 100), verdict_orig="A" if c > .5 else "B")) + "\n")
+
+
 def dry_agent(agent):
     root = ROOT / "dry" / agent
     if root.exists():
         import shutil; shutil.rmtree(root)
-    synth_tiers(root)
+    synth_tiers(root); synth_degraded(root)
     ns = argparse.Namespace(models="flash", per_bin=30, stay=20, model="flash")
     run(ns, dry=True, root_override=root)
     its = {i["tid"]: i for i in json.load(open(root / "items_flash.json"))}
@@ -468,9 +524,45 @@ def dry_agent(agent):
     return cls
 
 
+def dry_views():
+    """Haiku-style full view and Flash-style degraded view both route correctly: the degraded items carry the saved text, every cell (including NR) shows it."""
+    root = ROOT / "dry" / "views"
+    if root.exists():
+        import shutil; shutil.rmtree(root)
+    synth_tiers(root); synth_degraded(root)
+    out = []
+    saved = {}
+    for l in open(root / "tiers" / "degraded_flash.jsonl", encoding="utf8"):
+        r = json.loads(l); saved[r["tid"]] = r
+    pool = load_pool()
+    old = dict(VIEW)
+    try:
+        for view in ("degraded", "full"):
+            VIEW["flash"] = view
+            its = select_items("flash", 15, 10, root / "tiers")
+            assert its and all(i["view"] == view for i in its), view
+            bad = 0
+            for it in its[:20]:
+                ps, Ts = shown(pool, it)
+                for cell in CELLS:
+                    for base in BASES:
+                        system, user = build(ps, Ts, base, cell)
+                        src = saved[it["tid"]] if view == "degraded" else pool[it["tid"]]
+                        ra, rb = (src["B"], src["A"]) if it["swap"] else (src["A"], src["B"])
+                        bad += not (ra in user and rb in user)
+                if view == "degraded": assert it["A"] == saved[it["tid"]]["A"] and it["B"] == saved[it["tid"]]["B"]
+            assert bad == 0, (view, bad)
+            n = collections.Counter(i["bin"] for i in its)
+            out.append(f"view {view}: {len(its)} items {dict(n)}; saved text present in all 12 prompts (6 cells x 2 bases) of the first 20 items; degraded items identical to the saved degraded text")
+    finally:
+        VIEW.clear(); VIEW.update(old)
+    return out
+
+
 def dry():
     pool = load_pool(); pr = next(iter(pool.values())); pair = dict(prompt=pr["prompt"], A=pr["A"], B=pr["B"])
     print("self check:"); [print("  " + x) for x in self_check(pair)]
+    print("views:"); [print("  " + x) for x in dry_views()]
     res = {}
     for ag in AGENTS:
         res[ag] = dry_agent(ag)
