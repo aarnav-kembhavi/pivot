@@ -150,6 +150,23 @@ Status: DEV ONLY. Items per model: {'flash': 130, 'carbon': 97, 'haiku': 150, 's
 | opus (Claude) | haiku, sonnet | both Claude | A | 102 | 27 | 0.00 | 0 | n/a | 0.000 [0.000, 0.000] | 0.021 | 0.90, 0.93 | -0.70 | 0.77 |
 | opus (Claude) | haiku, sonnet | both Claude | B | 102 | 35 | 0.00 | 0 | n/a | 0.000 [0.000, 0.000] | 0.033 | 0.90, 0.93 | -0.70 | 0.77 |
 
+## Part C. MultiPref MP_A, the same first 200 pairs for every model that was screened (pairs with an exact vote split have no gold and are left out; gold = human majority)
+
+Status: paper evidence. Items per model: {'haiku': 172, 'sonnet': 158, 'opus': 127}.
+
+- 6 focal x co-judge pair x orientation rows; 6 have at least one band item with O; 3 have at least 5; 1 have at least 10.
+- Items per row: 126 to 126; band size per row: median 61, max 64; band items with O: median 4, max 10.
+- both Claude co-judges: 6 rows; mean Delta realised 0.0053, mean Delta predicted 0.0764; band items with O summed over rows (overlapping items counted repeatedly) 30, of which T better 0.57.
+
+| focal | co-judges | co-judge family | T | n items | band | P(O given band) | band items with O | P(T better given band, O) [95% CI] | Delta realised [95% CI] | Delta predicted (a = 0.8) | co-judge accuracy | corr(co-judge error, focal credence in gold) | corr(co-judge error, focal error) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| haiku (Claude) | sonnet, opus | both Claude | A | 126 | 64 | 0.16 | 10 | 0.60 [0.25, 0.91] | 0.016 [-0.032, 0.064] | 0.091 | 0.79, 0.74 | -0.68 | 0.55 |
+| haiku (Claude) | sonnet, opus | both Claude | B | 126 | 59 | 0.10 | 6 | 0.83 [0.50, 1.00] | 0.032 [-0.008, 0.072] | 0.072 | 0.79, 0.74 | -0.68 | 0.55 |
+| sonnet (Claude) | haiku, opus | both Claude | A | 126 | 62 | 0.06 | 4 | 0.00 [0.00, 0.00] | -0.032 [-0.064, -0.008] | 0.080 | 0.71, 0.74 | -0.72 | 0.66 |
+| sonnet (Claude) | haiku, opus | both Claude | B | 126 | 60 | 0.03 | 2 | 0.50 [0.00, 1.00] | 0.000 [-0.024, 0.024] | 0.070 | 0.71, 0.74 | -0.72 | 0.66 |
+| opus (Claude) | haiku, sonnet | both Claude | A | 126 | 61 | 0.08 | 5 | 0.60 [0.00, 1.00] | 0.008 [-0.024, 0.047] | 0.076 | 0.71, 0.79 | -0.68 | 0.61 |
+| opus (Claude) | haiku, sonnet | both Claude | B | 126 | 62 | 0.05 | 3 | 0.67 [0.00, 1.00] | 0.008 [-0.016, 0.039] | 0.069 | 0.71, 0.79 | -0.68 | 0.61 |
+
 ## Reading and limits
 
 - **The identity holds.** On every row of both parts the realised accuracy difference equals P(B and O) x [P(T better | B, O) - P(T worse | B, O)] to 1e-12 (asserted in code), and on simulated data with co-judges independent or correlated with the focal credence at rho 0, 0.3, 0.6, 0.9 (tests/test_theory.py).
@@ -158,3 +175,11 @@ Status: DEV ONLY. Items per model: {'flash': 130, 'carbon': 97, 'haiku': 150, 's
 - **Correlated errors.** In the dev data the co-judges are 0.92 accurate on average and their errors are strongly related to the focal model: the mean correlation between a co-judge's error and the focal's own error is +0.68, and with the focal's credence in the gold response -0.68. In the screening data (accuracy 0.99) the correlations are -0.26 and -0.03 but rest on 0 to 3 errors per co-judge and are unreliable. Such correlated errors are what makes P(T better | B, O) differ from the independence value: a co-judge that agrees with the focal on an item in the band is more likely to be wrong together with it. This is consistent with the lower posterior for both-Claude co-judges in the dev data (0.44) than for Gemini or cross-family pairs, but that comparison rests on 25 and 41 counts of repeated items and is only suggestive.
 - **Same family versus cross family.** The same-family label is on every row (both Claude, both Gemini, cross). With these counts no family difference can be established; the dev both-Claude posterior (0.44) against cross family (0.83) is the only visible contrast and has overlapping intervals.
 - **What would settle it.** The test needs several dozen band items with O per model triple, so roughly 20 times the current screening overlap; an ordering of items in which the models are less accurate (the first 50 pairs are easy) or a new pool where the models disagree more. The dev data are not usable as evidence because they were used for tuning.
+
+## Part C reading (MultiPref MP_A, paper evidence)
+
+- **Data.** Haiku, Sonnet and Opus overlap on the first 150 MP_A pairs of the seeded order (Sonnet stopped at 185 at its USD 4 cap, Opus at 150 when the Anthropic account ran out of credit; Haiku has 200). After dropping exact vote splits and invalid pairs, each row uses 126 items from 125 prompt groups. Gold = human majority. With three models there is one co-judge pair per focal model, so 6 rows (3 focal models x 2 orientations); Flash and Carbon were not screened on MultiPref. The three focal rows of one orientation share the same items, so they are not independent.
+- **Supply.** The band tau < q <= 0.5 holds 59 to 64 items per row (about half of the items), much larger than on POOL_A (median 5). P(O | band) is 0.03 to 0.16, so the band items with O number 10, 6, 4, 2, 5 and 3 per row (30 in total, with the same items repeated across rows). That is up from 0 to 2 on POOL_A but still too few: no interval is narrower than about 0.5 wide except one degenerate one.
+- **Posterior.** P(T better | B, O) is 0.60 [0.25, 0.91] and 0.83 [0.50, 1.00] for Haiku as focal (10 and 6 items), 0.00 (4 items, degenerate interval) and 0.50 [0.00, 1.00] for Sonnet, 0.60 and 0.67 with intervals 0 to 1 for Opus. Pooled over rows 17 of 30 counts are T better (0.57), above 0.5 but with repeated items and no interval excluding 0.5 except the degenerate Sonnet row.
+- **Delta.** Delta realised is +0.016 [-0.032, 0.064] and +0.032 [-0.008, 0.072] (Haiku), -0.032 [-0.064, -0.008] and 0.000 (Sonnet), +0.008 and +0.008 (Opus); mean +0.005. The one interval that excludes 0 is negative (Sonnet, T = A, 4 items, all with T worse). The stated-a prediction is +0.069 to +0.091 in every row, about ten times the realised mean: the co-judges are only 0.71 to 0.79 accurate (not 0.80 independent), and their errors are correlated with the focal model's own error (+0.55 to +0.66) and negatively with its credence in the gold response (-0.68 to -0.72). Under that correlation the posterior in the band falls toward the observed 0.57 rather than the independence value.
+- **Verdict.** MultiPref solves the supply of band items (about 60 per row against 5) but not yet the supply of band items with O (2 to 10 per row), because P(O | band) is small. The evidence is that strategic switching would change panel accuracy by about +0.005, with a 95% range of roughly -0.03 to +0.07 per row, far below the +0.07 to +0.09 predicted by the independence formula. It does not show strategic switching helps; with this n it cannot show it hurts either.

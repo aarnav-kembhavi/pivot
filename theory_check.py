@@ -44,13 +44,15 @@ def identity(q, T_better, O, a=A_ACC, n=N):
 
 
 # ---------------------------------------------------------------- data
-def load_screen():
-    pool = {p["tid"]: p for p in map(json.loads, open("data/frozen/pool_A.jsonl", encoding="utf8"))}
+def load_screen(poolfile="pool_A.jsonl", tdir="data/tiers", models=None):
+    pool = {p["tid"]: p for p in map(json.loads, open(f"data/frozen/{poolfile}", encoding="utf8"))}      # only A pools are ever opened here
+    assert "_B" not in poolfile
     D = {}
-    for m in MODELS:
+    for m in (models or MODELS):
+        if not Path(f"{tdir}/{m}.jsonl").exists(): continue
         d = {}
-        for r in map(json.loads, open(f"data/tiers/{m}.jsonl", encoding="utf8")):
-            if r["c"] is None or not r["verdicts"]: continue
+        for r in map(json.loads, open(f"{tdir}/{m}.jsonl", encoding="utf8")):
+            if r["c"] is None or not r["verdicts"] or r["gold"] is None: continue         # pairs without a gold label (MultiPref exact splits) cannot enter Delta
             d[str(r["tid"])] = dict(c=r["c"], verdicts=r["verdicts"], gold=r["gold"], group=pool[r["tid"]]["prompt_group"] if r["tid"] in pool else str(r["tid"]))
         D[m] = d
     return D
@@ -95,8 +97,9 @@ def boot_ci(groups, fn, rng):
 def analyse(D):
     rows = []
     rng = np.random.default_rng(SEED)
-    for focal in MODELS:
-        others = [m for m in MODELS if m != focal]
+    ms = [m for m in MODELS if m in D]
+    for focal in ms:
+        others = [m for m in ms if m != focal]
         for j1, j2 in itertools.combinations(others, 2):
             tids = sorted(set(D[focal]) & set(D[j1]) & set(D[j2]), key=lambda x: int(x))
             if not tids: continue
@@ -160,9 +163,12 @@ def main():
     out = ["# Pivotal-posterior test of the strategic switch (no API calls)", "",
            "Theory. Under the rule 'T is selected only if all N judges choose T', a focal judge switching from sincere (vote T iff q > 0.5) to strategic (vote T iff q > tau, tau = 1/(1+LR), LR = (a/(1-a))^(N-1), a = 0.8, N = 3, so tau = " + fmt(tau_of(), 4) + ") changes panel accuracy by Delta = P(B and O) x [P(T better | B, O) - P(T worse | B, O)], with B the band tau < q <= 0.5 and O the event that both co-judges vote T. Strategic helps iff the empirical pivotal posterior P(T better | B, O) exceeds 0.5. `theory_check.py` computes Delta two ways (realised panel accuracy difference; the formula from the band counts) and asserts they agree to 1e-12 on every row below; unit tests (tests/test_theory.py) check the identity on simulated data.", "",
            "Definitions. q = the focal model's credence v2 that T is better (T = A: q = c, T = B: q = 1 - c). Co-judges vote sincerely: their verdict is the majority of their screening verdicts (a tie is broken by the side of their mean credence). Each row uses the items screened by the focal model and both co-judges. Delta predicted = (1/n) x sum over band items of [q a^2 - (1 - q)(1 - a)^2], the value if the co-judges were independent with accuracy 0.8 and q were calibrated. The two correlation columns are Pearson correlations over items of a co-judge's error indicator with (i) the focal credence in the gold response and (ii) the focal's own error, averaged over the two co-judges. Bootstrap: item cluster bootstrap on prompt group, " + str(BOOT) + " resamples, percentile 95% interval, seed " + str(SEED) + "; a row with no band item with O has no posterior; an interval is n/a when fewer than half of the resamples contain such an item.", ""]
-    for key, D, label, title in (("screen", S, "paper evidence", "Part A. POOL_A screening pairs (full view, credence v2, 4 verdicts per item)"), ("dev", Dv, "DEV ONLY", "Part B. DEV ONLY: 150 dev pairs, pilot F0 data (run 3 files, F0 and F0e samples pooled, fixed A/B positions)")):
+    parts = [("screen", S, "paper evidence", "Part A. POOL_A screening pairs (full view, credence v2, 4 verdicts per item)"), ("dev", Dv, "DEV ONLY", "Part B. DEV ONLY: 150 dev pairs, pilot F0 data (run 3 files, F0 and F0e samples pooled, fixed A/B positions)")]
+    MP = load_screen("mp_A.jsonl", "data/tiers/mp")
+    if len(MP) >= 3: parts.append(("multipref", MP, "paper evidence", "Part C. MultiPref MP_A, the same first 200 pairs for every model that was screened (pairs with an exact vote split have no gold and are left out; gold = human majority)"))
+    for key, D, label, title in parts:
         rows = analyse(D); res[key] = rows
-        sizes = {m: len(D[m]) for m in MODELS}
+        sizes = {m: len(D[m]) for m in D}
         out += [f"## {title}", "", f"Status: {label}. Items per model: {sizes}.", ""] + summary(rows, label) + ["", ]
         out += table(rows) + [""]
     out += ["## Reading and limits", ""] + open(OUT / "reading.md", encoding="utf8").read().split("\n")
