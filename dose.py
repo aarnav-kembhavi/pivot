@@ -203,16 +203,17 @@ def run(a, dry=False, root_override=None):
     if not a.models:
         raise SystemExit("dose.py run requires --models (comma separated list of every model of this dose run, used for the cost estimate and cap split)")
     models = a.models.split(",")
+    CAP_RUN = getattr(a, "cap", None) or CAP_TOTAL             # owner's hard cap for this invocation (below the plan's USD 20)
     assert a.model in models, "--model must be one of --models"
     tot, rows = estimate(models, a.per_bin, a.stay, root, tiers_dir)
-    if tot > CAP_TOTAL and not dry:
-        raise SystemExit(f"STOP: total estimate USD {tot:.2f} exceeds {CAP_TOTAL:.0f}. Reduce models, --per-bin or --stay and ask the owner.")
+    if tot > CAP_RUN and not dry:
+        raise SystemExit(f"STOP: total estimate USD {tot:.2f} exceeds {CAP_RUN:.2f}. Reduce models, --per-bin or --stay and ask the owner.")
     m = a.model
     root.mkdir(parents=True, exist_ok=True)
     est_m = {r[0]: r[8] for r in rows}
-    cap_m = CAP_TOTAL * est_m[m] / max(1e-9, sum(est_m.values()))
+    cap_m = CAP_RUN * est_m[m] / max(1e-9, sum(est_m.values()))
     siblings = [root / f"spend_dose_{k}.json" for k in p3.MODELS]
-    spend = p3.Budget(root / f"spend_dose_{m}.json", cap_m, CAP_TOTAL, siblings)
+    spend = p3.Budget(root / f"spend_dose_{m}.json", cap_m, CAP_RUN, siblings)
     its = select_items(m, a.per_bin, a.stay, tiers_dir)
     json.dump(its, open(root / f"items_{m}.json", "w"))
     pool = load_pool()
@@ -573,7 +574,7 @@ def dry():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["estimate", "run", "analyze", "dry", "hash"])
-    ap.add_argument("--model"); ap.add_argument("--models"); ap.add_argument("--per-bin", dest="per_bin", type=int, default=15); ap.add_argument("--stay", type=int, default=10)
+    ap.add_argument("--model"); ap.add_argument("--models"); ap.add_argument("--per-bin", dest="per_bin", type=int, default=15); ap.add_argument("--stay", type=int, default=10); ap.add_argument("--cap", type=float, default=None)
     a = ap.parse_args()
     if a.cmd == "hash":
         h = hashlib.sha256(open(PLAN, "rb").read()).hexdigest()
