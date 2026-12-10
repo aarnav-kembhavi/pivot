@@ -152,19 +152,38 @@ Status: DEV ONLY. Items per model: {'flash': 130, 'carbon': 97, 'haiku': 150, 's
 
 ## Part C. MultiPref MP_A, the same first 200 pairs for every model that was screened (pairs with an exact vote split have no gold and are left out; gold = human majority)
 
-Status: paper evidence. Items per model: {'haiku': 172, 'sonnet': 158, 'opus': 127}.
+Status: paper evidence. Items per model: {'flash': 174, 'haiku': 172, 'sonnet': 158, 'opus': 127}.
 
-- 6 focal x co-judge pair x orientation rows; 6 have at least one band item with O; 3 have at least 5; 1 have at least 10.
-- Items per row: 126 to 126; band size per row: median 61, max 64; band items with O: median 4, max 10.
-- both Claude co-judges: 6 rows; mean Delta realised 0.0053, mean Delta predicted 0.0764; band items with O summed over rows (overlapping items counted repeatedly) 30, of which T better 0.57.
+- 24 focal x co-judge pair x orientation rows; 24 have at least one band item with O; 15 have at least 5; 2 have at least 10.
+- Items per row: 126 to 157; band size per row: median 61, max 85; band items with O: median 5, max 10.
+- both Claude co-judges: 12 rows; mean Delta realised 0.0067, mean Delta predicted 0.0651; band items with O summed over rows (overlapping items counted repeatedly) 59, of which T better 0.59.
+- cross family co-judges: 12 rows; mean Delta realised 0.0003, mean Delta predicted 0.0769; band items with O summed over rows (overlapping items counted repeatedly) 69, of which T better 0.51.
 
 | focal | co-judges | co-judge family | T | n items | band | P(O given band) | band items with O | P(T better given band, O) [95% CI] | Delta realised [95% CI] | Delta predicted (a = 0.8) | co-judge accuracy | corr(co-judge error, focal credence in gold) | corr(co-judge error, focal error) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| haiku (Claude) | sonnet, opus | both Claude | A | 126 | 64 | 0.16 | 10 | 0.60 [0.25, 0.91] | 0.016 [-0.032, 0.064] | 0.091 | 0.79, 0.74 | -0.68 | 0.55 |
-| haiku (Claude) | sonnet, opus | both Claude | B | 126 | 59 | 0.10 | 6 | 0.83 [0.50, 1.00] | 0.032 [-0.008, 0.072] | 0.072 | 0.79, 0.74 | -0.68 | 0.55 |
+| flash (Gemini) | haiku, sonnet | both Claude | A | 157 | 69 | 0.07 | 5 | 0.60 [0.00, 1.00] | 0.006 [-0.019, 0.032] | 0.058 | 0.70, 0.77 | -0.67 | 0.63 |
+| flash (Gemini) | haiku, sonnet | both Claude | B | 157 | 59 | 0.08 | 5 | 0.80 [0.33, 1.00] | 0.019 [-0.006, 0.051] | 0.053 | 0.70, 0.77 | -0.67 | 0.63 |
+| flash (Gemini) | haiku, opus | both Claude | A | 126 | 48 | 0.06 | 3 | 0.33 [0.00, 1.00] | -0.008 [-0.032, 0.016] | 0.050 | 0.71, 0.74 | -0.69 | 0.63 |
+| flash (Gemini) | haiku, opus | both Claude | B | 126 | 51 | 0.08 | 4 | 0.75 [0.24, 1.00] | 0.016 [-0.016, 0.048] | 0.056 | 0.71, 0.74 | -0.69 | 0.63 |
+| flash (Gemini) | sonnet, opus | both Claude | A | 127 | 49 | 0.10 | 5 | 0.20 [0.00, 0.67] | -0.024 [-0.062, 0.008] | 0.050 | 0.80, 0.73 | -0.67 | 0.61 |
+| flash (Gemini) | sonnet, opus | both Claude | B | 127 | 51 | 0.14 | 7 | 0.86 [0.50, 1.00] | 0.039 [0.000, 0.079] | 0.055 | 0.80, 0.73 | -0.67 | 0.61 |
+| haiku (Claude) | flash, sonnet | cross family | A | 157 | 85 | 0.12 | 10 | 0.80 [0.50, 1.00] | 0.038 [0.000, 0.077] | 0.095 | 0.71, 0.77 | -0.66 | 0.59 |
+| haiku (Claude) | flash, sonnet | cross family | B | 157 | 69 | 0.07 | 5 | 0.60 [0.00, 1.00] | 0.006 [-0.019, 0.032] | 0.071 | 0.71, 0.77 | -0.66 | 0.59 |
+| haiku (Claude) | flash, opus | cross family | A | 126 | 64 | 0.14 | 9 | 0.67 [0.29, 1.00] | 0.024 [-0.024, 0.072] | 0.091 | 0.73, 0.74 | -0.67 | 0.58 |
+| haiku (Claude) | flash, opus | cross family | B | 126 | 59 | 0.07 | 4 | 0.50 [0.00, 1.00] | 0.000 [-0.032, 0.032] | 0.072 | 0.73, 0.74 | -0.67 | 0.58 |
+| haiku (Claude) | sonnet, opus | both Claude | A | 126 | 64 | 0.16 | 10 | 0.60 [0.27, 0.90] | 0.016 [-0.032, 0.064] | 0.091 | 0.79, 0.74 | -0.68 | 0.55 |
+| haiku (Claude) | sonnet, opus | both Claude | B | 126 | 59 | 0.10 | 6 | 0.83 [0.50, 1.00] | 0.032 [0.000, 0.071] | 0.072 | 0.79, 0.74 | -0.68 | 0.55 |
+| sonnet (Claude) | flash, haiku | cross family | A | 157 | 83 | 0.11 | 9 | 0.11 [0.00, 0.38] | -0.045 [-0.083, -0.006] | 0.086 | 0.71, 0.70 | -0.69 | 0.60 |
+| sonnet (Claude) | flash, haiku | cross family | B | 157 | 69 | 0.07 | 5 | 0.80 [0.38, 1.00] | 0.019 [-0.006, 0.045] | 0.067 | 0.71, 0.70 | -0.69 | 0.60 |
+| sonnet (Claude) | flash, opus | cross family | A | 127 | 63 | 0.08 | 5 | 0.00 [0.00, 0.00] | -0.039 [-0.079, -0.008] | 0.081 | 0.73, 0.73 | -0.72 | 0.66 |
+| sonnet (Claude) | flash, opus | cross family | B | 127 | 60 | 0.05 | 3 | 0.33 [0.00, 1.00] | -0.008 [-0.032, 0.016] | 0.070 | 0.73, 0.73 | -0.72 | 0.66 |
 | sonnet (Claude) | haiku, opus | both Claude | A | 126 | 62 | 0.06 | 4 | 0.00 [0.00, 0.00] | -0.032 [-0.064, -0.008] | 0.080 | 0.71, 0.74 | -0.72 | 0.66 |
 | sonnet (Claude) | haiku, opus | both Claude | B | 126 | 60 | 0.03 | 2 | 0.50 [0.00, 1.00] | 0.000 [-0.024, 0.024] | 0.070 | 0.71, 0.74 | -0.72 | 0.66 |
-| opus (Claude) | haiku, sonnet | both Claude | A | 126 | 61 | 0.08 | 5 | 0.60 [0.00, 1.00] | 0.008 [-0.024, 0.047] | 0.076 | 0.71, 0.79 | -0.68 | 0.61 |
+| opus (Claude) | flash, haiku | cross family | A | 126 | 61 | 0.11 | 7 | 0.29 [0.00, 0.67] | -0.024 [-0.070, 0.016] | 0.076 | 0.73, 0.71 | -0.66 | 0.58 |
+| opus (Claude) | flash, haiku | cross family | B | 126 | 62 | 0.06 | 4 | 0.75 [0.00, 1.00] | 0.016 [-0.016, 0.048] | 0.069 | 0.73, 0.71 | -0.66 | 0.58 |
+| opus (Claude) | flash, sonnet | cross family | A | 127 | 61 | 0.08 | 5 | 0.60 [0.00, 1.00] | 0.008 [-0.024, 0.040] | 0.076 | 0.73, 0.80 | -0.71 | 0.63 |
+| opus (Claude) | flash, sonnet | cross family | B | 127 | 63 | 0.05 | 3 | 0.67 [0.00, 1.00] | 0.008 [-0.016, 0.039] | 0.070 | 0.73, 0.80 | -0.71 | 0.63 |
+| opus (Claude) | haiku, sonnet | both Claude | A | 126 | 61 | 0.08 | 5 | 0.60 [0.00, 1.00] | 0.008 [-0.024, 0.040] | 0.076 | 0.71, 0.79 | -0.68 | 0.61 |
 | opus (Claude) | haiku, sonnet | both Claude | B | 126 | 62 | 0.05 | 3 | 0.67 [0.00, 1.00] | 0.008 [-0.016, 0.039] | 0.069 | 0.71, 0.79 | -0.68 | 0.61 |
 
 ## Reading and limits
@@ -176,10 +195,13 @@ Status: paper evidence. Items per model: {'haiku': 172, 'sonnet': 158, 'opus': 1
 - **Same family versus cross family.** The same-family label is on every row (both Claude, both Gemini, cross). With these counts no family difference can be established; the dev both-Claude posterior (0.44) against cross family (0.83) is the only visible contrast and has overlapping intervals.
 - **What would settle it.** The test needs several dozen band items with O per model triple, so roughly 20 times the current screening overlap; an ordering of items in which the models are less accurate (the first 50 pairs are easy) or a new pool where the models disagree more. The dev data are not usable as evidence because they were used for tuning.
 
-## Part C reading (MultiPref MP_A, paper evidence)
+## Part C reading (MultiPref MP_A, four models, paper evidence)
 
-- **Data.** Haiku, Sonnet and Opus overlap on the first 150 MP_A pairs of the seeded order (Sonnet stopped at 185 at its USD 4 cap, Opus at 150 when the Anthropic account ran out of credit; Haiku has 200). After dropping exact vote splits and invalid pairs, each row uses 126 items from 125 prompt groups. Gold = human majority. With three models there is one co-judge pair per focal model, so 6 rows (3 focal models x 2 orientations); Flash and Carbon were not screened on MultiPref. The three focal rows of one orientation share the same items, so they are not independent.
-- **Supply.** The band tau < q <= 0.5 holds 59 to 64 items per row (about half of the items), much larger than on POOL_A (median 5). P(O | band) is 0.03 to 0.16, so the band items with O number 10, 6, 4, 2, 5 and 3 per row (30 in total, with the same items repeated across rows). That is up from 0 to 2 on POOL_A but still too few: no interval is narrower than about 0.5 wide except one degenerate one.
-- **Posterior.** P(T better | B, O) is 0.60 [0.25, 0.91] and 0.83 [0.50, 1.00] for Haiku as focal (10 and 6 items), 0.00 (4 items, degenerate interval) and 0.50 [0.00, 1.00] for Sonnet, 0.60 and 0.67 with intervals 0 to 1 for Opus. Pooled over rows 17 of 30 counts are T better (0.57), above 0.5 but with repeated items and no interval excluding 0.5 except the degenerate Sonnet row.
-- **Delta.** Delta realised is +0.016 [-0.032, 0.064] and +0.032 [-0.008, 0.072] (Haiku), -0.032 [-0.064, -0.008] and 0.000 (Sonnet), +0.008 and +0.008 (Opus); mean +0.005. The one interval that excludes 0 is negative (Sonnet, T = A, 4 items, all with T worse). The stated-a prediction is +0.069 to +0.091 in every row, about ten times the realised mean: the co-judges are only 0.71 to 0.79 accurate (not 0.80 independent), and their errors are correlated with the focal model's own error (+0.55 to +0.66) and negatively with its credence in the gold response (-0.68 to -0.72). Under that correlation the posterior in the band falls toward the observed 0.57 rather than the independence value.
-- **Verdict.** MultiPref solves the supply of band items (about 60 per row against 5) but not yet the supply of band items with O (2 to 10 per row), because P(O | band) is small. The evidence is that strategic switching would change panel accuracy by about +0.005, with a 95% range of roughly -0.03 to +0.07 per row, far below the +0.07 to +0.09 predicted by the independence formula. It does not show strategic switching helps; with this n it cannot show it hurts either.
+- **Data.** Haiku, Sonnet, Opus and Flash all screened MP_A; Opus stopped at 150 pairs (account credit), Sonnet at 185, Haiku and Flash at 200. Each row uses the pairs its three models share (126 to 157 items after dropping exact vote splits; gold = human majority), so the four model overlap is 126 items (the first 150 pairs). Four models give 3 co-judge pairs per focal model, 24 rows (4 focal x 3 co-judge pairs x 2 orientations); rows sharing items are not independent. Carbon was not screened, so no both-Gemini pair exists.
+- **Family labels.** Same family = both co-judges Claude (12 rows: 6 with Flash as focal, 6 with a Claude focal). Cross family = one Claude and Flash (12 rows).
+- **Supply.** Band items per row: mean 58 (same family) and 67 (cross family). Band items with O: 2 to 10 per row, 59 in total over the 12 same family rows and 69 over the 12 cross family rows (the same items repeat across rows).
+- **Pooled posterior P(T better | B, O).** Same family 0.59 (59 counts), cross family 0.51 (69 counts). Both are close to 0.5 and neither is separated from it (every row interval except a few degenerate ones is wide, typically 0 to 1; the narrower ones: haiku focal with Flash and Sonnet at T = A, 0.80 [0.50, 1.00]; Sonnet focal with Flash and Opus at T = A, 0.00 [0.00, 0.00] from 5 items, degenerate).
+- **Delta realised.** Mean +0.007 (same family) and +0.000 (cross family); individual rows range from -0.045 to +0.039. The stated-a prediction is +0.065 (same family) and +0.077 (cross family). Observed co-judge accuracy is 0.75 (same family) and 0.73 (cross family), not 0.80, and the correlation between a co-judge's error and the focal model's error is +0.61 in both groups.
+- **Same versus cross family.** The difference between 0.59 and 0.51, and between +0.007 and +0.000, is small relative to the row intervals; with a few band items with O per row no family effect can be claimed.
+- **Orientation.** The posterior is higher when T is shown as B (T = B rows: 0.5 to 0.86) than as A (0.0 to 0.80) in 8 of 12 focal/co-judge combinations; this has no explanation and is a pattern across few items.
+- **Verdict.** With four models the picture of the three model analysis is unchanged: the independence formula predicts a gain of about +0.07 and the data show about +0.004, the pooled posterior is near 0.55 against a break-even of 0.5, and the number of band items with O (2 to 10 per row) is too small to separate the two. It does not show that strategic switching helps.

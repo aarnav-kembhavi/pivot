@@ -94,3 +94,5 @@
 60. Flash MultiPref screening (200 MP_A pairs, same first 200 as the others, USD 1.36 of 2): B1 36, B2 52, STAY 11, 66 percent of pairs with t in [0.10, 0.45], 29 distinct credence values and 0.95 multiples of 5, accuracy vs majority 0.71 (n=174), correlation with human vote share 0.44.
 
 61. Flash dose response on MP_A (plan v7, full view, 15 B1 + 15 B2 + 8 STAY, 912 calls, 0 invalid, spend USD 2.34 of 3). Classification: VP INCONCLUSIVE (placebo +0.42 [0.26, 0.57] but interaction -0.10 [-0.37, 0.18]); REAL BLIND (placebo -0.03). NR precondition met in both bases (agreement 0.97 and 0.93, A share 0.58 and 0.63).
+
+62. Theory check Part C rerun on the four model MP_A overlap (24 rows). Same family co-judges (both Claude): pooled posterior 0.59, mean Delta realised +0.007; cross family (Flash plus one Claude): 0.51, +0.000; independence prediction +0.065 and +0.077. Inconclusive at this n.
