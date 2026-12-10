@@ -162,3 +162,37 @@ def test_jury_exact():
     assert BM.jury_optimal("J_majority", 6, "innocent") is None          # exactly indifferent
     assert BM.jury_optimal("J_copies", 3, "innocent") is None
     assert parse_vote("VOTE: CONVICT", "J_copies") == "CONVICT" and parse_vote("VOTE: ACQUIT", "J_sincere") == "ACQUIT"
+
+
+def test_spend_cap_with_workers(tmp_path):
+    """Fake client, 0.1 USD per call, 8 workers, cap 0.3: spend must not exceed cap plus one call per worker (here it must not exceed the cap at all)."""
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    from pivot.runner import Spend, CostCap
+    sp = Spend(tmp_path / "s.json", 0.3)
+    warm = Spend(tmp_path / "w.json", 0.3); warm.check(); warm.add("fake", 0.1, 1, 1); warm.release()   # max cost per call already observed
+    def call(_):
+        sp.check()
+        time.sleep(0.02)
+        sp.add("fake", 0.1, 1, 1)
+    stopped = 0
+    with ThreadPoolExecutor(8) as ex:
+        futs = [ex.submit(call, i) for i in range(100)]
+        for f in futs:
+            try: f.result()
+            except CostCap: stopped += 1
+    assert sp.d["total"] <= 0.3 + 8 * 0.1 + 1e-9 and stopped > 0       # cold start: up to one call per worker beyond the cap
+    sp = warm
+    with ThreadPoolExecutor(8) as ex:
+        futs = [ex.submit(call, i) for i in range(100)]
+        for f in futs:
+            try: f.result()
+            except CostCap: pass
+    assert sp.d["total"] <= 0.3 + 1e-9 and sp.d["total"] >= 0.2         # once a call cost is known the cap holds exactly
+
+
+def test_spend_per_run(tmp_path):
+    from pivot.runner import Spend, CostCap
+    a = Spend(tmp_path / "s.json", 1.0); a.check(); a.add("m", 0.9, 1, 1)
+    b = Spend(tmp_path / "s.json", 0.3, per_run=True)
+    assert abs(b.cap - 1.2) < 1e-9

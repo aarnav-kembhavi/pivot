@@ -97,6 +97,7 @@ def main():
     ap.add_argument("--cpu", action="store_true")
     ap.add_argument("--only", default="", help="comma separated run or model names")
     ap.add_argument("--phase", default="all", choices=["all", "logprob", "cot"])
+    ap.add_argument("--run-cap", action="store_true", help="--cap limits what this invocation spends, not the spend file total")
     ap.add_argument("--cap", type=float, default=None, help="spend cap in USD (default: spend_cap_usd in the config)")
     ap.add_argument("--spend-file", default="spend.json")
     ap.add_argument("--skip-estimate", action="store_true")
@@ -111,7 +112,7 @@ def main():
         cfg["runs"] = [r for r in cfg["runs"] if (r["mode"] == "logprob") == (a.phase == "logprob")]
     if not a.api:
         adapt_to_gpus(cfg, out, a.mock or a.cpu)
-    spend = Spend(out / a.spend_file, a.cap if a.cap is not None else cfg.get('spend_cap_usd', 20)) if a.api else None
+    spend = Spend(out / a.spend_file, a.cap if a.cap is not None else cfg.get('spend_cap_usd', 20), per_run=a.run_cap) if a.api else None
     token = os.environ.get("HF_TOKEN") or None
     skipped, timing = out / "skipped.json", out / "timing.json"
     sanity_user = games.build("H", 7, 0.5, 0, "logprob")["user"]

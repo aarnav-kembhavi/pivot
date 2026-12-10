@@ -52,7 +52,7 @@ def run(a):
     m = a.model
     items = [json.loads(l) for l in open(OUT / f"degraded_{m}.jsonl", encoding="utf8")]       # the saved text is what every later condition must see
     rawf = OUT / f"degraded_{m}_raw.jsonl"
-    spend = Spend(OUT / f"spend_degraded_{m}.json", a.cap); spend0 = spend.d["total"]
+    spend = Spend(OUT / f"spend_degraded_{m}.json", a.cap, per_run=True); spend0 = spend.d["total"]
     call = screen.make_live(m, spend); cfg = screen.thinking_log(m)
     done = {}
     if rawf.exists():

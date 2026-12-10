@@ -225,23 +225,44 @@ class CostCap(RuntimeError):
 class Spend:
     """Running USD total across models, persisted to disk so resumed runs keep counting."""
 
-    def __init__(self, path, cap):
-        self.path, self.cap = Path(path), cap
+    def __init__(self, path, cap, per_run=False):
+        self.path = Path(path)
         self.d = json.load(open(path)) if self.path.exists() else {"total": 0.0, "by_model": {}}
+        self.cap = cap + (self.d["total"] if per_run else 0.0)     # per_run: cap applies to what this process spends
         import threading
         self.lock = threading.Lock()
+        self.inflight = 0                                         # calls reserved by check() and not yet paid by add()
+        self.tl = threading.local()
+        self.max_call = self.d.get("max_call", 0.0)               # largest observed cost of one call
+
+    def _release(self):
+        if getattr(self.tl, "held", False):
+            self.tl.held = False
+            self.inflight -= 1                                    # caller holds self.lock
 
     def add(self, model, usd, tin, tout):
         with self.lock:
+            self._release()
             self.d["total"] += usd
+            self.max_call = max(self.max_call, usd); self.d["max_call"] = self.max_call
             m = self.d["by_model"].setdefault(model, {"usd": 0.0, "in": 0, "out": 0, "calls": 0})
             m["usd"] += usd; m["in"] += tin; m["out"] += tout; m["calls"] += 1
             self.path.parent.mkdir(parents=True, exist_ok=True)
             json.dump(self.d, open(self.path, "w"), indent=1)
 
+    def release(self):
+        """A call that failed without being paid: give its reservation back."""
+        with self.lock:
+            self._release()
+
     def check(self):
-        if self.d["total"] >= self.cap:
-            raise CostCap(f"spend cap reached: ${self.d['total']:.2f} of ${self.cap:.2f}")
+        """Called by the worker before every call. Reserves one in-flight slot, and refuses when the spend so far plus
+        every in-flight call (including this one) at the largest observed cost per call would pass the cap."""
+        with self.lock:
+            self._release()
+            if self.d["total"] >= self.cap or self.d["total"] + (self.inflight + 1) * self.max_call > self.cap:
+                raise CostCap(f"spend cap reached: ${self.d['total']:.2f} of ${self.cap:.2f} ({self.inflight} in flight, max ${self.max_call:.3f} per call)")
+            self.tl.held = True; self.inflight += 1
 
 
 class GeminiBackend:

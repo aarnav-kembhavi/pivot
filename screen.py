@@ -114,7 +114,7 @@ def run(a):
     OUT = OUTD / ("dry" if a.dry else "")
     OUT.mkdir(parents=True, exist_ok=True)
     rawf, tierf = OUT / f"{m}_raw.jsonl", OUT / f"{m}.jsonl"
-    spend = Spend(OUT / f"spend_screen_{m}.json", a.cap)
+    spend = Spend(OUT / f"spend_screen_{m}.json", a.cap, per_run=True)
     spend0 = spend.d['total']
     call = make_dry(m) if a.dry else make_live(m, spend)
     pool = load_pool()
