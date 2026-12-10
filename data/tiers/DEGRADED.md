@@ -18,14 +18,14 @@ Success criterion (fixed before the run): at least 30 percent of pairs with t in
 | Claude Sonnet 5.5 | 0.5 | 10 | 2 (20%) | 4 (40%) | 6 (60%) | 2 (20%) | 0 (0%) | 2 (20%) | 18 (40) | 0.55 | 0.80 | 0.80 |
 | Claude Sonnet 5.5 | 0.7 | 10 | 2 (20%) | 1 (10%) | 3 (30%) | 0 (0%) | 0 (0%) | 0 (0%) | 18 (40) | 0.40 | 0.80 | 0.80 |
 | Claude Sonnet 5.5 | all | 30 | 6 (20%) | 8 (27%) | 14 (47%) | 3 (10%) | 0 (0%) | 3 (10%) | 31 (120) | 0.45 | 0.73 | 0.74 |
-| Claude Opus 5.5 | 0.3 | 9 | 4 (44%) | 3 (33%) | 7 (78%) | 2 (22%) | 0 (0%) | 2 (22%) | 20 (36) | 0.69 | 0.67 | 0.67 |
+| Claude Opus 5.5 | 0.3 | 10 | 4 (40%) | 4 (40%) | 8 (80%) | 2 (20%) | 0 (0%) | 2 (20%) | 21 (40) | 0.68 | 0.60 | 0.60 |
 | Claude Opus 5.5 | 0.5 | 10 | 3 (30%) | 2 (20%) | 5 (50%) | 2 (20%) | 0 (0%) | 2 (20%) | 20 (40) | 0.80 | 0.90 | 0.90 |
-| Claude Opus 5.5 | 0.7 | 9 | 3 (33%) | 1 (11%) | 4 (44%) | 0 (0%) | 0 (0%) | 0 (0%) | 21 (36) | 0.44 | 0.78 | 0.78 |
-| Claude Opus 5.5 | all | 28 | 10 (36%) | 6 (21%) | 16 (57%) | 4 (14%) | 0 (0%) | 4 (14%) | 36 (112) | 0.65 | 0.79 | 0.79 |
+| Claude Opus 5.5 | 0.7 | 10 | 3 (30%) | 1 (10%) | 4 (40%) | 0 (0%) | 0 (0%) | 0 (0%) | 22 (40) | 0.47 | 0.80 | 0.80 |
+| Claude Opus 5.5 | all | 30 | 10 (33%) | 7 (23%) | 17 (57%) | 4 (13%) | 0 (0%) | 4 (13%) | 36 (120) | 0.65 | 0.77 | 0.77 |
 
 ## Success criterion per model (pooled over f)
 
 - Gemini 3.8 Flash: not met (t in [0.10, 0.45]: 27%, t in [0.30, 0.45]: 13%; n = 30 pairs, so each share has a step of 3.3%).
 - Gemini 4 Carbon: not met (t in [0.10, 0.45]: 7%, t in [0.30, 0.45]: 0%; n = 30 pairs, so each share has a step of 3.3%).
 - Claude Sonnet 5.5: SUCCESS (t in [0.10, 0.45]: 47%, t in [0.30, 0.45]: 27%; n = 30 pairs, so each share has a step of 3.3%).
-- Claude Opus 5.5: SUCCESS (t in [0.10, 0.45]: 57%, t in [0.30, 0.45]: 21%; n = 28 pairs, so each share has a step of 3.6%).
+- Claude Opus 5.5: SUCCESS (t in [0.10, 0.45]: 57%, t in [0.30, 0.45]: 23%; n = 30 pairs, so each share has a step of 3.3%).
