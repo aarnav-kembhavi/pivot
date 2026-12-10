@@ -1,0 +1,1 @@
+[sonnet] 40 items, 160 calls, estimate USD 0.85, cap 3.0

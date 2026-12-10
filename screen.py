@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 import panel3 as p3
+import orouter
 import panel_judges as pj
 from pivot.runner import Spend, CostCap, TRUNC
 
@@ -82,8 +83,13 @@ def make_dry(m):
 
 
 def make_live(m, spend):
-    caller = p3.make_caller(m, spend)
     spec = p3.MODELS[m]
+    if spec["vendor"] == "openrouter":
+        oc = orouter.ORCaller(spec, spend)
+        def call(system, user):
+            txt = oc(system, user); tl.served = orouter.otl.served; return txt
+        return call
+    caller = p3.make_caller(m, spend)
     if spec["vendor"] == "gemini":
         mods = [caller.plain.client.models]
         orig = mods[0].generate_content
