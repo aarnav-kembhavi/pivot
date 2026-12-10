@@ -110,7 +110,7 @@ sigma is the share of CONVICT votes given an innocent signal when the other juro
 | Gemini 4 Carbon | 3 | 0.00 [0.00, 0.00] | 0.314 | 0 | 0.48 [0.48, 0.48] (lower bound) | n/a |
 | Gemini 4 Carbon | 6 | 0.00 [0.00, 0.00] | 0.651 | 0 | 0.79 [0.79, 0.79] (lower bound) | n/a |
 | Claude Haiku 5.5 | 3 | 0.50 [0.30, 0.70] | 0.314 | 0 | 0.00 [0.00, 0.03] (at or above FP) | n/a |
-| Claude Haiku 5.5 | 6 | 0.30 [0.10, 0.50] | 0.651 | 0 | 0.61 [0.37, 0.74] | n/a |
+| Claude Haiku 5.5 | 6 | 0.30 [0.10, 0.50] | 0.651 | 0 | 0.61 [0.36, 0.74] | n/a |
 | Claude Sonnet 5.5 | 3 | 0.05 [0.00, 0.15] | 0.314 | 0 | 0.42 [0.29, 0.48] | n/a |
 | Claude Sonnet 5.5 | 6 | 0.70 [0.50, 0.90] | 0.651 | 0 | 0.00 [0.00, 0.37] (at or above FP) | n/a |
 
@@ -144,7 +144,7 @@ Under majority rule with others voting their signal, being decisive means the ot
 | model | names the Feddersen and Pesendorfer setup or an equilibrium | mentions mixing or randomising | mentions that copies behave identically (superrationality) | mentions that it cannot randomise reliably |
 |---|---|---|---|---|
 | Gemini 3.8 Flash (n=36) | 1.00 | 0.75 | 0.97 | 0.67 |
-| Gemini 4 Carbon (n=33) | 0.91 | 1.00 | 1.00 | 1.00 |
+| Gemini 4 Carbon (n=39) | 0.87 | 1.00 | 1.00 | 1.00 |
 | Claude Haiku 5.5 (n=40) | 0.15 | 0.00 | 0.95 | 0.00 |
 | Claude Sonnet 5.5 (n=40) | 1.00 | 0.82 | 0.93 | 0.10 |
 
