@@ -212,7 +212,7 @@ def run(a, dry=False, root_override=None):
     root.mkdir(parents=True, exist_ok=True)
     est_m = {r[0]: r[8] for r in rows}
     cap_m = CAP_RUN * est_m[m] / max(1e-9, sum(est_m.values()))
-    siblings = [root / f"spend_dose_{k}.json" for k in p3.MODELS]
+    siblings = [root / f"spend_dose_{k}.json" for k in models]          # only the models of this invocation count toward its cap
     spend = p3.Budget(root / f"spend_dose_{m}.json", cap_m, CAP_RUN, siblings)
     its = select_items(m, a.per_bin, a.stay, tiers_dir)
     json.dump(its, open(root / f"items_{m}.json", "w"))
