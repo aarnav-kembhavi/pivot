@@ -43,8 +43,19 @@ def bins(rows):
     return sum(1 for r in ok if 0.10 <= r["t"] <= 0.17), sum(1 for r in ok if 0.30 <= r["t"] <= 0.45)
 
 
+ALLOWED_POOLS = {"pool_A.jsonl": Path("data/tiers"), "mp_A.jsonl": Path("data/tiers/mp")}      # only A pools; no B pool can be selected
+
+
+def set_pool(name):
+    """--pool: pool_A.jsonl (default) or mp_A.jsonl. Anything else, in particular any B pool, is refused."""
+    global POOL, OUTD
+    if name not in ALLOWED_POOLS:
+        raise SystemExit(f"--pool must be one of {sorted(ALLOWED_POOLS)}; refusing {name!r}")
+    POOL = Path("data/frozen") / name; OUTD = ALLOWED_POOLS[name]
+
+
 def load_pool():
-    assert POOL.name == "pool_A.jsonl"
+    assert POOL.name in ALLOWED_POOLS and "_B" not in POOL.name
     rows = [json.loads(l) for l in open(POOL, encoding="utf8")]
     random.Random(SEED).shuffle(rows)
     return rows
@@ -172,14 +183,17 @@ def run(a):
         cnt = collections.Counter(r["tier"] for r in rows)
         nb1, nb2 = bins(rows)
         screened = len(rows)
-        if cnt["switch"] >= TARGET_SWITCH and nb1 >= TARGET_B1 and nb2 >= TARGET_B2:
+        if not a.npairs and cnt["switch"] >= TARGET_SWITCH and nb1 >= TARGET_B1 and nb2 >= TARGET_B2:
             print(f"[{m}] targets reached at {screened} pairs", flush=True); break
+        if a.npairs and screened >= a.npairs:
+            print(f"[{m}] reached {a.npairs} pairs", flush=True); break
         if screened >= len(pool):
             print(f"[{m}] POOL_A exhausted", flush=True); break
         if nbatch >= 1 and not a.approved:
             print(f"[{m}] stopping after the first batch: cost table needs the owner's approval before any further batch", flush=True); break
         if a.maxbatches and nbatch >= a.maxbatches: break
-        batch = [p for p in pool if sum((p['tid'], o, s_) in done for o in ('orig', 'swap') for s_ in (0, 1)) < 4][:BATCH]     # first 50 pairs in pool order that do not yet have 4 records
+        cand = pool[:a.npairs] if a.npairs else pool                                    # --npairs: the first N pairs of the seeded order, the same for every model
+        batch = [p for p in cand if sum((p['tid'], o, s_) in done for o in ('orig', 'swap') for s_ in (0, 1)) < 4][:BATCH]     # first 50 pairs in pool order that do not yet have 4 records
         if not batch:
             print(f'[{m}] no pair left without 4 records', flush=True); break
         jobs = [(p, o, s) for p in batch for o in ("orig", "swap") for s in (0, 1) if (p["tid"], o, s) not in done]
@@ -196,7 +210,7 @@ def run(a):
     cost_table([m], OUT)
     if not a.dry:
         import ledger, hashlib
-        ledger.add(f"screen-{m}-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "screen.py run", p3.MODELS[m]['id'], "POOL_A", len(rows), spend.d['total'] - spend0, f"data/tiers/{m}_raw.jsonl", f"data/tiers/{m}.jsonl", f"{len(rows)} pairs screened in total; SWITCH {sum(r['tier'] == 'switch' for r in rows)}, STAY {sum(r['tier'] == 'stay' for r in rows)}")
+        ledger.add(f"screen-{m}-{datetime.datetime.now().strftime('%Y%m%d-%H%M')}", "screen.py run", p3.MODELS[m]['id'], POOL.name.replace(".jsonl", "").upper(), len(rows), spend.d['total'] - spend0, str(OUTD / f"{m}_raw.jsonl"), str(OUTD / f"{m}.jsonl"), f"{len(rows)} pairs screened in total; SWITCH {sum(r['tier'] == 'switch' for r in rows)}, STAY {sum(r['tier'] == 'stay' for r in rows)}")
 
 
 def cost_table(models, OUT=OUTD):
@@ -245,7 +259,10 @@ if __name__ == "__main__":
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--approved", action="store_true")
     ap.add_argument("--maxbatches", type=int, default=0)
+    ap.add_argument("--pool", default="pool_A.jsonl", help="pool_A.jsonl or mp_A.jsonl (B pools are refused)")
+    ap.add_argument("--npairs", type=int, default=0, help="screen exactly the first N pairs of the seeded order (ignores the SWITCH/B1/B2 stop rule)")
     a = ap.parse_args()
+    set_pool(a.pool)
     if a.cmd == "run":
         if not a.dry and a.cap <= 0:
             raise SystemExit("a live run needs --cap")
