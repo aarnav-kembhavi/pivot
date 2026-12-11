@@ -13,6 +13,9 @@ OR = {
     "qwen": dict(id="qwen/qwen3.8-27b", name="Qwen3.8 27B (reasoning off)", reasoning={"enabled": False}, max_out=3000, pin=0.06, pout=1.96),
     "qwenon": dict(id="qwen/qwen3.8-27b", name="Qwen3.8 27B (reasoning on, 12000 tokens)", reasoning={"enabled": True}, max_out=12000, pin=0.06, pout=1.96),
 }
+OR["gpt6luna_pin"] = dict(OR["gpt6luna"], name="GPT-6 Luna (reasoning off, provider pinned OpenAI)", pin="OpenAI")
+OR["dspro_pin"] = dict(OR["dspro"], name="DeepSeek V4 Pro (reasoning off, provider pinned Relace)", pin="Relace")
+OR["qwen_pin"] = dict(OR["qwen"], name="Qwen3.8 27B (reasoning off, provider pinned Wafer)", pin="Wafer")
 for k, v in OR.items():
     p3.MODELS[k] = dict(vendor="openrouter", alloc=2.0, thinking={"reasoning": v["reasoning"]}, **v)
 
@@ -25,6 +28,7 @@ class ORCaller:
         s = self.spec; self.spend.check()
         msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": user}]
         body = {"model": s["id"], "messages": msgs, "max_tokens": s["max_out"], "usage": {"include": True}, "reasoning": s["reasoning"]}
+        if s.get("pin"): body["provider"] = {"order": [s["pin"]], "allow_fallbacks": False}
         req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(body).encode(), headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"], "Content-Type": "application/json"})
         try:
             r = json.load(urllib.request.urlopen(req, timeout=300))

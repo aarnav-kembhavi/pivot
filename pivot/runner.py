@@ -402,7 +402,53 @@ class AnthropicBackend:
         pass
 
 
+class OpenRouterBackend:
+    """OpenRouter chat completions (orouter.ORCaller): same interface and `<think>..</think>answer` layout as AnthropicBackend. The reasoning flag comes from the model spec
+    (`reasoning: {enabled: true|false}`); temperature is NOT passed; the cost is the usage.cost OpenRouter reports; the served 'model|provider' of every call is kept in `served`."""
+    chat = True
+
+    def __init__(self, spec, spend, workers=8):
+        self.name = spec["repo"]; self.spec, self.spend = spec, spend
+        self.gen_bs = workers; self.workers = workers; self.served = set()
+
+    def render(self, user, thinking=False, prefill=""):
+        return user
+
+    def _call(self, prompt, max_new, temperature):
+        import orouter
+        spec = dict(id=self.name, reasoning=self.spec.get("reasoning", {"enabled": False}), max_out=max_new)
+        if self.spec.get("pin"): spec["pin"] = self.spec["pin"]
+        last = None
+        for attempt in range(12):
+            try:
+                txt = orouter.ORCaller(spec, self.spend)(None, prompt); self.served.add(orouter.otl.served); return txt
+            except CostCap:
+                raise
+            except Exception as e:
+                last = e; msg = str(e)
+                if any(c in msg for c in ("HTTP 400", "HTTP 401", "HTTP 403", "HTTP 404")): raise
+                time.sleep(min(120, 10 * (attempt + 1)))
+        raise last
+
+    def generate_batch(self, prompts, max_new, temperature):
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(self.workers) as ex:
+            return list(ex.map(lambda pr: self._call(pr, max_new, temperature), prompts))
+
+    def logprob_batch(self, pairs):
+        raise NotImplementedError("no logprobs through the API")
+
+    def sanity(self, user):
+        out = self.generate_batch([self.render(games_build_cot())], self.spec.get("sanity_tokens", 4000), 1.0)[0]
+        if TRUNC in out and "VOTE" not in out:
+            raise SanityError("malformed response")
+
+    def close(self):
+        pass
+
+
 def make_api_backend(spec, spend):
+    if spec.get("backend") == "openrouter": return OpenRouterBackend(spec, spend)
     return AnthropicBackend(spec, spend) if spec.get("backend") == "anthropic" else GeminiBackend(spec, spend)
 
 

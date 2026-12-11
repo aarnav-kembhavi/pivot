@@ -212,8 +212,10 @@ def estimate(models, per_bin, stay, root=None, tiers_dir=None):
 
 # ------------------------------------------------------------------ run
 def run(a, dry=False, root_override=None):
+    global CALLS_PER_ITEM
+    if getattr(a, "cells", None): CALLS_PER_ITEM = 2 * 2 * len(a.cells.split(","))      # part D: only the listed cells are run
     check_plan() if not dry else None
-    root = root_override if root_override else (ROOT / "dry" if dry else ROOT)
+    root = root_override if root_override else (Path(a.root) if getattr(a, "root", None) else (ROOT / "dry" if dry else ROOT))
     tiers_dir = (root / "tiers") if dry else TIERS
     if not a.models:
         raise SystemExit("dose.py run requires --models (comma separated list of every model of this dose run, used for the cost estimate and cap split)")
@@ -275,7 +277,7 @@ def run(a, dry=False, root_override=None):
     n_units = 0
     try:
         for it in its:
-            jobs = [(it, b, c, s) for b in BASES for c in CELLS for s in (0, 1) if (it["tid"], b, c, s) not in done]
+            jobs = [(it, b, c, s) for b in BASES for c in (a.cells.split(",") if getattr(a, "cells", None) else CELLS) for s in (0, 1) if (it["tid"], b, c, s) not in done]
             if not jobs:
                 n_units += 1; continue
             with ThreadPoolExecutor(8) as ex:
@@ -591,6 +593,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["estimate", "run", "analyze", "dry", "hash"])
     ap.add_argument("--model"); ap.add_argument("--models"); ap.add_argument("--per-bin", dest="per_bin", type=int, default=15); ap.add_argument("--stay", type=int, default=10); ap.add_argument("--cap", type=float, default=None)
+    ap.add_argument("--cells", default=None, help="comma separated subset of cells to run (part D: NR)"); ap.add_argument("--root", default=None, help="output folder override (part D: data/partd)")
     ap.add_argument("--source", default="pool_A", help="pool_A or mp_A (B pools are refused)")
     a = ap.parse_args()
     set_source(a.source)

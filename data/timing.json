@@ -14,5 +14,12 @@
  "claude_sonnet_cot": 254.0,
  "claude_sonnet_ctrl": 16.6,
  "claude_sonnet_jury": 148.7,
- "gemini_pro_jury": 102.0
+ "gemini_pro_jury": 102.0,
+ "or_gpt6luna_puzzle": 1033.6,
+ "or_gpt6luna_jury": 782.8,
+ "or_dsflash_puzzle": 163.3,
+ "or_dsflash_jury": 210.4,
+ "or_dspro_puzzle": 193.4,
+ "or_dspro_jury": 309.1,
+ "or_qwen_puzzle": 454.8
 }

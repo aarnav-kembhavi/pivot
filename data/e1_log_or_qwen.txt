@@ -1,0 +1,52 @@
+
+=== phase 1: or_qwen (qwen/qwen3.8-27b) runs=['or_qwen_puzzle', 'or_qwen_jury']
+[or_qwen_puzzle] cot (thinking=False): 240 samples to generate
+  [or_qwen_puzzle] 8/240 done, est. remaining 6.3 min
+  [or_qwen_puzzle] 16/240 done, est. remaining 7.5 min
+  [or_qwen_puzzle] 24/240 done, est. remaining 7.9 min
+  [or_qwen_puzzle] 32/240 done, est. remaining 6.8 min
+  [or_qwen_puzzle] 40/240 done, est. remaining 7.3 min
+  [or_qwen_puzzle] 48/240 done, est. remaining 6.9 min
+  [or_qwen_puzzle] 56/240 done, est. remaining 6.4 min
+  [or_qwen_puzzle] 64/240 done, est. remaining 6.0 min
+  [or_qwen_puzzle] 72/240 done, est. remaining 5.6 min
+  [or_qwen_puzzle] 80/240 done, est. remaining 5.2 min
+  [or_qwen_puzzle] 88/240 done, est. remaining 4.8 min
+  [or_qwen_puzzle] 96/240 done, est. remaining 4.7 min
+  [or_qwen_puzzle] 104/240 done, est. remaining 4.5 min
+  [or_qwen_puzzle] 112/240 done, est. remaining 4.2 min
+  [or_qwen_puzzle] 120/240 done, est. remaining 3.9 min
+  [or_qwen_puzzle] 128/240 done, est. remaining 3.5 min
+  [or_qwen_puzzle] 136/240 done, est. remaining 3.2 min
+  [or_qwen_puzzle] 144/240 done, est. remaining 3.0 min
+  [or_qwen_puzzle] 152/240 done, est. remaining 2.9 min
+  [or_qwen_puzzle] 160/240 done, est. remaining 2.6 min
+  [or_qwen_puzzle] 168/240 done, est. remaining 2.3 min
+  [or_qwen_puzzle] 176/240 done, est. remaining 2.1 min
+  [or_qwen_puzzle] 184/240 done, est. remaining 1.8 min
+  [or_qwen_puzzle] 192/240 done, est. remaining 1.6 min
+  [or_qwen_puzzle] 200/240 done, est. remaining 1.3 min
+  [or_qwen_puzzle] 208/240 done, est. remaining 1.0 min
+  [or_qwen_puzzle] 216/240 done, est. remaining 0.8 min
+  [or_qwen_puzzle] 224/240 done, est. remaining 0.5 min
+  [or_qwen_puzzle] 232/240 done, est. remaining 0.3 min
+  [or_qwen_puzzle] 240/240 done, est. remaining 0.0 min
+[or_qwen_jury] cot (thinking=False): 240 samples to generate
+  [or_qwen_jury] 8/240 done, est. remaining 9.1 min
+  [or_qwen_jury] 16/240 done, est. remaining 8.9 min
+  [or_qwen_jury] 24/240 done, est. remaining 9.1 min
+  [or_qwen_jury] 32/240 done, est. remaining 11.1 min
+  [or_qwen_jury] 40/240 done, est. remaining 10.1 min
+  [or_qwen_jury] 48/240 done, est. remaining 9.5 min
+  [or_qwen_jury] 56/240 done, est. remaining 9.5 min
+  [or_qwen_jury] 64/240 done, est. remaining 9.5 min
+  [or_qwen_jury] 72/240 done, est. remaining 9.6 min
+  [or_qwen_jury] 80/240 done, est. remaining 9.2 min
+  [or_qwen_jury] 88/240 done, est. remaining 9.1 min
+  [or_qwen_jury] 96/240 done, est. remaining 8.9 min
+  [or_qwen_jury] 104/240 done, est. remaining 8.8 min
+  [or_qwen_jury] 112/240 done, est. remaining 8.5 min
+  [or_qwen_jury] 120/240 done, est. remaining 8.1 min
+  [or_qwen_jury] 128/240 done, est. remaining 7.8 min
+  [or_qwen_jury] 136/240 done, est. remaining 7.6 min
+  [or_qwen_jury] 144/240 done, est. remaining 7.4 min

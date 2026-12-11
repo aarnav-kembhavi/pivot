@@ -25,7 +25,7 @@ def phase(r):
 
 
 def ordered_groups(cfg, only=None, api=False):
-    is_api = lambda r: cfg["models"][r["model"]].get("backend") in ("gemini", "anthropic")
+    is_api = lambda r: cfg["models"][r["model"]].get("backend") in ("gemini", "anthropic", "openrouter")
     runs = [r for r in cfg["runs"] if (not only or r["name"] in only or r["model"] in only) and is_api(r) == api]
     runs = sorted(runs, key=phase)                         # stable
     return [(k, list(g)) for k, g in groupby(runs, key=lambda r: (phase(r), r["model"]))]

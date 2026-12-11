@@ -92,3 +92,9 @@ Let sincere = the NR cell T rate pooled over the model's B1 and B2 items (same b
 - Item source: MP_A, full view, the screening file of the configuration (`data/tiers/mp/{name}.jsonl`), outputs in data/dose/mp. Items 15 per bin (B1 t 0.10 to 0.17, B2 0.30 to 0.45) and up to 10 STAY items (fewer if fewer exist: DeepSeek Pro 8, Qwen on 1), in the seeded screening order. Design, cells, bases, samples, analyses and classification are unchanged (sections 1 to 8).
 - Caps: USD 3 for each configuration, USD 6 for Qwen on; one configuration at a time. The served model and provider of every call are saved with the answer (OpenRouter chooses the provider and this varies over calls, so provider mix is reported next to the results).
 - Nothing else changes. The classification of a configuration whose NR cell is noisy because of provider variation is reported as NOISY under the existing rule.
+
+## 10. Amendment v9 (2026-12-11, batch 9 part D; written and hashed before any call of part D)
+
+- Provider pinning: configurations `gpt6luna_pin`, `dspro_pin`, `qwen_pin` are the same model, prompts, items (copies of the screening files of the unpinned configuration), max tokens and reasoning setting as `gpt6luna`, `dspro`, `qwen`, with the OpenRouter request field provider = {order: [pin], allow_fallbacks: false}; pins OpenAI, Relace, Wafer (see reports/plans/PART_D_noisy_openrouter.md). One test call per pin before the run confirmed the field is accepted and the served provider equals the pin.
+- `dose.py run --cells NR --root data/partd` runs only the NR cells (both bases, 2 samples per item) into data/partd and scales the cost estimate to those cells. Step 2 of part D (full dose for a configuration that passes the 0.80 agreement gate) uses the unchanged design of sections 1 to 8 and amendment v8, output in data/partd.
+- Nothing else changes.
