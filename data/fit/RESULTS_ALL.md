@@ -29,3 +29,6 @@ Plan hash 95749fccbd8a3ebc (data/fit/analysis_plan.md). P(vote T) = sigmoid(beta
 
 Figure: `figs/fig15_fit_all.png` (observed T vote rate by X and bin against the fitted rate).
 Batch 9 additions: reports/fits_all.csv holds, for every fit above, the vote count, the number of T votes, items, prompt groups, beta, w with 95% intervals, the LR tests and the bootstrap shares (22 rows, same numbers as this table). Part D of batch 9 (provider pinned reruns of three noisy configurations) has not been run, so no fit was added.
+
+## Batch 9 addendum: pinned-provider fits (MP_A)
+DeepSeek V4 Pro (Relace) VP w -0.06 [-0.26, 0.04], REAL w -0.01 [-0.14, 0.07]; Qwen3.8 27B off (Wafer) VP w 0.02 [-0.16, 0.16], REAL w 0.05 [-0.06, 0.16]; Bayes (w=1) rejected in all four (LR 133 to 270). Details: reports/partD_fits.md, reports/BATCH9_RESULTS.md.

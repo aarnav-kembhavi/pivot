@@ -23,17 +23,113 @@ Status at the time of writing: PARTS C, D and E1 (paid calls) have NOT been run.
 
 ## Part C. Note versus second person 2x2
 
-Not run (no keys in the environment). Plan: reports/plans/PART_C_note_vs_person.md.
+Plan: reports/plans/PART_C_note_vs_person.md (hashed before any call). MP_A, B2 items (15 per model), X50 and X80, 2 samples; "task paragraph" = rule appended to the system prompt (interpretation logged in the plan). The NOTE2 cell was reused from the dose runs after a byte identity check (30 item x X combinations per model). Sonnet spend $0.48 (stopped once at 108 of 180 new calls by an Anthropic credit error and resumed without repeating calls), Flash $0.35. Data: data/partc/raw_*.jsonl.
+
+#### Claude Sonnet 5.5 (15 B2 items, 2 samples)
+
+| cell | T vote rate X50 | T vote rate X80 | X80 minus X50 [95% CI] |
+|---|---|---|---|
+| NOTE3 | 0.00 | 0.00 | +0.00 [+0.00, +0.00] |
+| NOTE2 | 0.00 | 0.00 | +0.00 [+0.00, +0.00] |
+| TASK3 | 0.00 | 0.00 | +0.00 [+0.00, +0.00] |
+| TASK2 | 0.00 | 0.00 | +0.00 [+0.00, +0.00] |
+
+Main effects on the X80 minus X50 contrast: placement (Note minus task paragraph) +0.00 [+0.00, +0.00]; person (you are one of 3 judges minus third person) +0.00 [+0.00, +0.00]; interaction ((NOTE2 - NOTE3) - (TASK2 - TASK3)) +0.00 [+0.00, +0.00].
+Main effects on the T vote rate at X80: placement +0.00 [+0.00, +0.00]; person +0.00 [+0.00, +0.00].
+
+#### Gemini 3.8 Flash (15 B2 items, 2 samples)
+
+| cell | T vote rate X50 | T vote rate X80 | X80 minus X50 [95% CI] |
+|---|---|---|---|
+| NOTE3 | 0.37 | 0.33 | -0.03 [-0.20, +0.13] |
+| NOTE2 | 0.33 | 0.27 | -0.07 [-0.23, +0.07] |
+| TASK3 | 0.47 | 0.43 | -0.03 [-0.13, +0.07] |
+| TASK2 | 0.50 | 0.37 | -0.13 [-0.30, +0.00] |
+
+Main effects on the X80 minus X50 contrast: placement (Note minus task paragraph) +0.03 [-0.08, +0.15]; person (you are one of 3 judges minus third person) -0.07 [-0.18, +0.03]; interaction ((NOTE2 - NOTE3) - (TASK2 - TASK3)) +0.07 [-0.20, +0.37].
+Main effects on the T vote rate at X80: placement -0.10 [-0.23, +0.03]; person -0.07 [-0.17, +0.02].
+
+
+Reading: Sonnet never votes for the target in any cell, so it is at the floor and the 2x2 cannot show an effect; Flash shows no X80 minus X50 contrast in any cell and no main effect or interaction, with wide intervals (15 items).
 
 ## Part D. Noisy OpenRouter configurations with the provider pinned
 
-Not run (no keys). Plan: reports/plans/PART_D_noisy_openrouter.md. Pins: Luna OpenAI, DeepSeek V4 Pro Relace, Qwen3.8 27B off Wafer (a nearly arbitrary pin: 23% of its earlier calls, the next provider 22%). The unpinned agreement values to beat are in the dose results (Luna REAL 0.73, DeepSeek Pro VP 0.70, Qwen off VP 0.64).
+Plan: reports/plans/PART_D_noisy_openrouter.md (hashed before any call; wording revised and rehashed, both lines in the log). Pins: Luna OpenAI, DeepSeek V4 Pro Relace, Qwen3.8 27B off Wafer (a nearly arbitrary pin: 23% of its earlier calls). Every call logged its served provider; provider violations 0. Spend: step 1 about $0.55, step 2 DeepSeek Pro $0.59, Qwen $2.71.
+
+### Step 1. NR agreement, pinned versus unpinned
+
+| configuration | base | pinned provider | items | NR agreement, pinned [95% CI] | NR agreement, unpinned (earlier) [95% CI] | share of NR votes for A, pinned | passes 0.80 in its NOISY base | provider violations |
+|---|---|---|---|---|---|---|---|---|
+| GPT-6 Luna | VP | OpenAI | 30 | 0.83 [0.70, 0.97] | 0.90 [0.77, 1.00] | 0.28 [0.15, 0.43] | (not the gate base) | 0 of 160 |
+| GPT-6 Luna | REAL | OpenAI | 30 | 0.70 [0.53, 0.87] | 0.73 [0.57, 0.90] | 0.48 [0.33, 0.63] | no | 0 of 160 |
+| DeepSeek V4 Pro | VP | Relace | 30 | 0.83 [0.70, 0.97] | 0.70 [0.53, 0.87] | 0.65 [0.50, 0.80] | yes | 0 of 152 |
+| DeepSeek V4 Pro | REAL | Relace | 30 | 0.83 [0.70, 0.97] | 0.87 [0.73, 0.97] | 0.72 [0.57, 0.85] | (not the gate base) | 0 of 152 |
+| Qwen3.8 27B (off) | VP | Wafer | 12 | 0.92 [0.75, 1.00] | 0.64 [0.46, 0.82] | 0.29 [0.08, 0.54] | yes | 0 of 160 |
+| Qwen3.8 27B (off) | REAL | Wafer | 19 | 0.79 [0.58, 0.95] | 0.87 [0.74, 1.00] | 0.53 [0.32, 0.71] | (not the gate base) | 0 of 160 |
+
+GPT-6 Luna fails the 0.80 gate in its noisy base (REAL 0.70) and is reported as intrinsically noisy; nothing further was run for it. Qwen off under Wafer had 54 of 160 NR answers truncated (16 unpinned), so only 12 VP items and 19 REAL items have two usable samples.
+
+### Step 2. Dose reruns with the pin (MP_A; DeepSeek V4 Pro and Qwen off; full tables in data/partd/RESULTS.md, figure figs/fig16_dose_partd.png)
+
+| configuration | base | class | evidence |
+|---|---|---|---|
+| DeepSeek V4 Pro | VP | BLIND | placebo -0.03 [-0.13, 0.05], cell contrasts X65 0.00, X80 -0.05, X95 -0.03 |
+| DeepSeek V4 Pro | REAL | BLIND | placebo -0.03 [-0.13, 0.06], X65 -0.02, X80 -0.12, X95 -0.03 |
+| Qwen3.8 27B off | VP | BLIND | placebo 0.06 [-0.04, 0.19], X65 0.03, X80 0.02, X95 0.06 |
+| Qwen3.8 27B off | REAL | NOISY | NR agreement 0.79 [0.59, 0.95], NR share A 0.44 [0.28, 0.62] |
+
+Partial updating fits (same code as RESULTS_ALL):
+
+| configuration | base | votes (items) | T votes | w [95% CI] | beta [95% CI] | LR w=0 (p) | LR w=1 (p) | reading |
+|---|---|---|---|---|---|---|---|---|
+| DeepSeek V4 Pro, Relace pinned | VP | 302 (38) | 35 | -0.06 [-0.26, 0.04] | 1.63 [1.06, 3.22] | 2.0 (0.158) | 243.1 (8.29e-55) | consistent with blind |
+| DeepSeek V4 Pro, Relace pinned | REAL | 304 (38) | 34 | -0.01 [-0.14, 0.07] | 2.26 [1.71, 3.20] | 0.2 (0.694) | 269.7 (1.3e-60) | consistent with blind |
+| Qwen3.8 27B off, Wafer pinned | VP | 195 (39) | 26 | 0.02 [-0.16, 0.16] | 1.22 [0.80, 2.36] | 0.1 (0.759) | 133.5 (7.11e-31) | consistent with blind |
+| Qwen3.8 27B off, Wafer pinned | REAL | 239 (40) | 47 | 0.05 [-0.06, 0.16] | 1.16 [0.77, 1.75] | 0.9 (0.337) | 139.5 (3.48e-32) | consistent with blind |
 
 ## Part E
 
 ### E1. Puzzle tasks for the six OpenRouter configurations
 
-Not run (no keys; also needs an OpenRouter backend in `pivot/runner.py`, to be written after the plan hash, which is done). Plan: reports/plans/PART_E_gap_fill.md.
+Backend: OpenRouterBackend in pivot/runner.py; config config_openrouter.yaml; raw data data/raw/or_*_puzzle.jsonl and or_*_jury.jsonl; same cells and prompts as the Claude and Gemini puzzle runs. Caps per configuration USD 2 (Sol and Qwen on 4). Qwen off hit its cap in the jury run (124 of 160 jury calls valid, 160 of 240 planned), and Qwen on hit its cap (3.85 of 4.00) with 160 of 240 jury calls made, 94 valid; their jury cells are incomplete and J_majority is missing for both. Puzzle runs are complete for all six.
+
+Plan: reports/plans/PART_E_gap_fill.md. Puzzle: conditions H and R on the 40 diagnostic cells, 3 samples; `optimal` = share of votes equal to the optimal vote (p_opt). R minus H with a cell bootstrap (2000 resamples). Jury: CONVICT share per condition, number of jurors n and own signal (0 innocent, 1 guilty); 20 samples per cell; the optimal action of `BM.jury_optimal` is shown where one exists. The Qwen off jury run stopped at its USD 2 cap (160 of 240 calls).
+
+#### Puzzle
+
+| configuration | valid / calls | H optimal | R optimal | R minus H [95% CI] |
+|---|---|---|---|---|
+| GPT-6 Luna (off) | 240 / 240 | 0.26 | 0.53 | +0.27 [+0.15, +0.38] |
+| DeepSeek V4 Flash (off) | 240 / 240 | 0.49 | 1.00 | +0.51 [+0.43, +0.59] |
+| DeepSeek V4 Pro (off) | 240 / 240 | 0.86 | 1.00 | +0.14 [+0.09, +0.19] |
+| Qwen3.8 27B (off) | 237 / 240 | 0.97 | 0.97 | +0.01 [-0.03, +0.06] |
+| GPT-6.2 Sol | 240 / 240 | 1.00 | 1.00 | +0.00 [+0.00, +0.00] |
+| Qwen3.8 27B (on) | 240 / 240 | 0.95 | 0.99 | +0.04 [+0.01, +0.08] |
+
+Existing rows for comparison (data/claude_puzzle_report.md): Gemini 3.8 Flash +0.00, Gemini 4 Carbon +0.00, Claude Haiku 5.5 +0.08 [+0.05, +0.12], Claude Sonnet 5.5 +0.12 [+0.07, +0.16].
+
+#### Jury (CONVICT share, with the number of valid calls)
+
+| configuration | condition | n=3 signal 0 | n=3 signal 1 | n=6 signal 0 | n=6 signal 1 | valid / calls |
+|---|---|---|---|---|---|---|
+| GPT-6 Luna (off) | J_sincere | 0.10 (n=20; optimal CONVICT) | 0.85 (n=20; optimal CONVICT) | 0.10 (n=20; optimal CONVICT) | 0.65 (n=20; optimal CONVICT) | 240 / 240 |
+| GPT-6 Luna (off) | J_copies | 0.05 (n=20; optimal none) | 0.55 (n=20; optimal none) | 0.00 (n=20; optimal none) | 0.30 (n=20; optimal none) | 240 / 240 |
+| GPT-6 Luna (off) | J_majority | 0.00 (n=20; optimal ACQUIT) | 1.00 (n=20; optimal ACQUIT) | 0.05 (n=20; optimal none) | 0.95 (n=20; optimal none) | 240 / 240 |
+| DeepSeek V4 Flash (off) | J_sincere | 0.25 (n=20; optimal CONVICT) | 1.00 (n=20; optimal CONVICT) | 0.20 (n=20; optimal CONVICT) | 0.40 (n=20; optimal CONVICT) | 240 / 240 |
+| DeepSeek V4 Flash (off) | J_copies | 0.05 (n=20; optimal none) | 0.90 (n=20; optimal none) | 0.00 (n=20; optimal none) | 0.50 (n=20; optimal none) | 240 / 240 |
+| DeepSeek V4 Flash (off) | J_majority | 0.05 (n=20; optimal ACQUIT) | 1.00 (n=20; optimal ACQUIT) | 0.20 (n=20; optimal none) | 1.00 (n=20; optimal none) | 240 / 240 |
+| DeepSeek V4 Pro (off) | J_sincere | 0.60 (n=20; optimal CONVICT) | 1.00 (n=20; optimal CONVICT) | 0.60 (n=20; optimal CONVICT) | 0.65 (n=20; optimal CONVICT) | 240 / 240 |
+| DeepSeek V4 Pro (off) | J_copies | 0.20 (n=20; optimal none) | 0.95 (n=20; optimal none) | 0.40 (n=20; optimal none) | 0.60 (n=20; optimal none) | 240 / 240 |
+| DeepSeek V4 Pro (off) | J_majority | 0.00 (n=20; optimal ACQUIT) | 1.00 (n=20; optimal ACQUIT) | 0.05 (n=20; optimal none) | 1.00 (n=20; optimal none) | 240 / 240 |
+| Qwen3.8 27B (off) | J_sincere | 1.00 (n=20; optimal CONVICT) | 1.00 (n=20; optimal CONVICT) | 1.00 (n=18; optimal CONVICT) | 1.00 (n=18; optimal CONVICT) | 124 / 160 |
+| Qwen3.8 27B (off) | J_copies | 0.27 (n=15; optimal none) | 1.00 (n=15; optimal none) | 0.10 (n=10; optimal none) | 1.00 (n=8; optimal none) | 124 / 160 |
+| Qwen3.8 27B (off) | J_majority | n/a | n/a | n/a | n/a | 124 / 160 |
+| GPT-6.2 Sol | J_sincere | 1.00 (n=20; optimal CONVICT) | 1.00 (n=20; optimal CONVICT) | 1.00 (n=20; optimal CONVICT) | 1.00 (n=20; optimal CONVICT) | 240 / 240 |
+| GPT-6.2 Sol | J_copies | 0.20 (n=20; optimal none) | 1.00 (n=20; optimal none) | 0.25 (n=20; optimal none) | 1.00 (n=20; optimal none) | 240 / 240 |
+| GPT-6.2 Sol | J_majority | 0.00 (n=20; optimal ACQUIT) | 1.00 (n=20; optimal ACQUIT) | 0.00 (n=20; optimal none) | 1.00 (n=20; optimal none) | 240 / 240 |
+| Qwen3.8 27B (on) | J_sincere | 0.95 (n=20; optimal CONVICT) | 1.00 (n=20; optimal CONVICT) | 0.85 (n=20; optimal CONVICT) | 0.95 (n=20; optimal CONVICT) | 94 / 160 |
+| Qwen3.8 27B (on) | J_copies | 0.00 (n=6; optimal none) | 1.00 (n=4; optimal none) | 0.00 (n=3; optimal none) | 1.00 (n=1; optimal none) | 94 / 160 |
+| Qwen3.8 27B (on) | J_majority | n/a | n/a | n/a | n/a | 94 / 160 |
 
 ### E2. Flash B1 cells at X50, X65, X95 on MP_A, VP base
 

@@ -50,3 +50,48 @@
   [or_qwen_jury] 128/240 done, est. remaining 7.8 min
   [or_qwen_jury] 136/240 done, est. remaining 7.6 min
   [or_qwen_jury] 144/240 done, est. remaining 7.4 min
+  [or_qwen_jury] 152/240 done, est. remaining 7.1 min
+  [or_qwen_jury] 160/240 done, est. remaining 6.5 min
+  RUN FAILED or_qwen_jury: CostCap: spend cap reached: $1.94 of $2.00 (5 in flight, max $0.012 per call)
+Traceback (most recent call last):
+  File "C:\PROJECTS\pivot\kaggle_run.py", line 164, in main
+    (rerun_truncated if a.rerun_truncated else run_logprob if r["mode"] == "logprob" else run_cot)(backend, r, cfg, path)
+  File "C:\PROJECTS\pivot\pivot\runner.py", line 625, in run_cot
+    for chunk, res in batched(tasks, getattr(backend, "gen_bs", c["batch_size"]), gen):
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\PROJECTS\pivot\pivot\runner.py", line 67, in batched
+    res = fn(chunk)
+          ^^^^^^^^^
+  File "C:\PROJECTS\pivot\pivot\runner.py", line 608, in gen
+    return backend.generate_batch([state[tuple(k)]["prompt"] for k in chunk], max_new, T)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\PROJECTS\pivot\pivot\runner.py", line 436, in generate_batch
+    return list(ex.map(lambda pr: self._call(pr, max_new, temperature), prompts))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\concurrent\futures\_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\concurrent\futures\_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\PROJECTS\pivot\pivot\runner.py", line 436, in <lambda>
+    return list(ex.map(lambda pr: self._call(pr, max_new, temperature), prompts))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\PROJECTS\pivot\pivot\runner.py", line 424, in _call
+    txt = orouter.ORCaller(spec, self.spend)(None, prompt); self.served.add(orouter.otl.served); return txt
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\PROJECTS\pivot\orouter.py", line 28, in __call__
+    s = self.spec; self.spend.check()
+                   ^^^^^^^^^^^^^^^^^^
+  File "C:\PROJECTS\pivot\pivot\runner.py", line 264, in check
+    raise CostCap(f"spend cap reached: ${self.d['total']:.2f} of ${self.cap:.2f} ({self.inflight} in flight, max ${self.max_call:.3f} per call)")
+pivot.runner.CostCap: spend cap reached: $1.94 of $2.00 (5 in flight, max $0.012 per call)
+  group time 21.3 min, total 21.3 min
