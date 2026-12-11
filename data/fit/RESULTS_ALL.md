@@ -28,3 +28,4 @@ Plan hash 95749fccbd8a3ebc (data/fit/analysis_plan.md). P(vote T) = sigmoid(beta
 | MP_A | Qwen3.8 27B on | REAL | 244 (31, 31) | 0.00 [-0.06, 0.05] | 3.41 [2.03, 8.03] | 0.0 (0.92) | 231.2 (3.23e-52) | 0.363 / 0.000 | consistent with blind |  |
 
 Figure: `figs/fig15_fit_all.png` (observed T vote rate by X and bin against the fitted rate).
+Batch 9 additions: reports/fits_all.csv holds, for every fit above, the vote count, the number of T votes, items, prompt groups, beta, w with 95% intervals, the LR tests and the bootstrap shares (22 rows, same numbers as this table). Part D of batch 9 (provider pinned reruns of three noisy configurations) has not been run, so no fit was added.
