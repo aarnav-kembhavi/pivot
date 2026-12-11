@@ -5,3 +5,8 @@
 - Cap USD 3 (one Spend file, hard).
 - Analysis: for A vs Haiku and A vs Sonnet (and Haiku vs Sonnet, descriptive): agreement and Cohen's kappa with 95% CI from 10,000 bootstrap resamples of answers (seed 20261231), on 4 categories and on mentions (a, b, c-noticed) vs c-not; 4x4 confusion matrices; every disagreement with the full answer text and its stratum (model, base, cell from the key file, shown only in the report). A vs B, B vs coders: not computed (no B labels).
 - No change to the rubric or prompt after seeing coder output.
+
+## Amendment 2026-12-11 (written before the verification calls)
+1. Labeller B's 40 labels arrived (recorded in data/traces/human_check2_B.md and _B_labels.json). A vs B, B vs each coder, and each coder vs the cases where A and B agree are now computed (4 categories and mentions vs c-not, same bootstrap).
+2. Coder verification: the first coder run (data/traces/human_check2_codes.jsonl) saved the requested model id but not the API response's model field, token counts or cache fields. The two coders had identical labels on all 40 answers, so the owner asked for proof. Both coders are rerun once on the same 40 answers, same prompt and settings, saving requested model, response.model, response id, stop reason, input, output and cache token counts (data/traces/human_check2_codes_verify.jsonl, cap USD 1). The verification run is the PRIMARY coder set for the reported coder numbers because it carries the proof; the original run is reported next to it, with the number of answers on which the two runs of the same coder differ. If the verification shows reuse or the same model behind both coders, Sonnet is rerun correctly and everything is recomputed.
+3. No change to rubric, prompt or settings.

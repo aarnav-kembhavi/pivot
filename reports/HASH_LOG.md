@@ -7,3 +7,4 @@ cfea15abab661e8473f5f45dd9834069459fc7cf6c08334d005a3124932c476c  reports/plans/
 5187d939fde43dfb06bfc04623d0ea69f100219a5d71e3db40d144be26f0387b  pivot/trace_rubric_v2.md  2026-12-11T17:44:21Z  rubric v2, before the 40 new answers are drawn or coded
 50921d716360614a86feac7ab1c23a2b15b984359cebc09fc0d2818b66de99d1 *reports/plans/HOLDOUT_MPB.md  2026-12-11T17:47:16Z  MP_B holdout plan, before MP_B is opened
 f84a3c4231af72540483b48c9256200ec1b24bb09f03a97ed5593d9ac4a6674e *reports/plans/HUMAN_CHECK2.md  2026-12-11T18:00:16Z  blind trace check 2 plan, before any coder call
+18bb0df9458ff76fae8a14c36722ea128e1f05fb9b2d11f5f34de816f753bede *reports/plans/HUMAN_CHECK2.md  2026-12-11T18:05:46Z  plan amendment (B labels, coder verification), before the verification calls
