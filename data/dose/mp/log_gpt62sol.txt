@@ -1,1 +1,4 @@
-dose.py run requires --models (comma separated list of every model of this dose run, used for the cost estimate and cap split)
+model | B1 | B2 | STAY | items | calls | USD per call (source) | estimated USD
+gpt62sol | 15 | 15 | 10 | 40 | 960 | 0.0014 (screening average) | 1.38
+TOTAL estimated USD 1.38 (limit 20)
+[gpt62sol] 10/40 items, spend $0.625 of $3.00
