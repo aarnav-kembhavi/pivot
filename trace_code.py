@@ -1,6 +1,6 @@
 """Trace coding of dose answers by Haiku at temperature 0 (plan: data/trace/analysis_plan.md, hash in data/trace/PLAN_HASH.txt).
   python trace_code.py run --cap 1.0        # opus, sonnet, haiku in that order, resumable
-  python trace_code.py sample               # the 20 answers for the hand check (seed 20261217)
+  python trace_code.py sample               # the 20 answers for the assistant-label check (not a human check) (seed 20261217)
   python trace_code.py report               # data/trace/RESULTS.md (needs data/trace/handcheck.json for the agreement part)
 Key from the environment only."""
 import argparse, collections, datetime, hashlib, json, random, re, sys
@@ -166,11 +166,11 @@ def report():
         h = json.load(open(hc)); idx = {(r["model"], r["key"]): r for r in rs}
         pairs = [(x["label"], idx[(x["model"], x["key"])]["code"], x.get("note", "")) for x in h]
         ag = np.mean([a == b for a, b, _ in pairs]); kp = kappa([a for a, _, _ in pairs], [b for _, b, _ in pairs])
-        L += ["", f"## Hand check ({len(pairs)} answers, seed {SEED}; hand labels by the assistant reading the text without the coder's code)", "", f"Agreement {ag:.2f}, Cohen's kappa {kp:.2f}.", "", "| model | base | cell | hand | coder | note |", "|---|---|---|---|---|---|"]
+        L += ["", f"## Assistant-label check ({len(pairs)} answers, seed {SEED}; labels written by the assistant (an LLM, not a human) reading the text without the coder's code; NOT a human check)", "", f"Agreement {ag:.2f}, Cohen's kappa {kp:.2f}.", "", "| model | base | cell | assistant label | coder | note |", "|---|---|---|---|---|---|"]
         for x in h: L.append(f"| {x['model']} | {x['base']} | {x['cell']} | {x['label']} | {idx[(x['model'], x['key'])]['code']} | {x.get('note', '')} |")
     cc = OUT / "coder_consistency.json"
     if cc.exists():
-        c = json.load(open(cc)); L += ["", f"Coder consistency: the 20 hand-check answers coded a second time by the coder agree with its first pass on {c['agree']} of {c['n']}."]
+        c = json.load(open(cc)); L += ["", f"Coder consistency: the 20 assistant-labelled answers coded a second time by the coder agree with its first pass on {c['agree']} of {c['n']}."]
     (OUT / "RESULTS.md").write_text("\n".join(L), encoding="utf8"); print("\n".join(L))
 
 

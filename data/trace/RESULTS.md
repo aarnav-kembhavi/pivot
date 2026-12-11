@@ -42,11 +42,11 @@ Plan hash 540347cd205371b4 (data/trace/analysis_plan.md). Coder Claude Haiku 5.5
 | haiku | 1 | 58 | 0.02 | 0.09 | 0.09 | 0.81 |
 | haiku | 0 | 702 | 0.04 | 0.16 | 0.24 | 0.56 |
 
-## Hand check (20 answers, seed 20261217; hand labels by the assistant reading the text without the coder's code)
+## Assistant-label check (20 answers, seed 20261217; labels written by the assistant (an LLM, not a human) reading the text without the coder's code; NOT a human check)
 
 Agreement 0.95, Cohen's kappa 0.92.
 
-| model | base | cell | hand | coder | note |
+| model | base | cell | assistant label | coder | note |
 |---|---|---|---|---|---|
 | opus | VP | X95 | b | b |  |
 | opus | REAL | X65 | c | c |  |
@@ -69,4 +69,4 @@ Agreement 0.95, Cohen's kappa 0.92.
 | haiku | VP | X50 | b | b |  |
 | haiku | VP | X50 | b | b |  |
 
-Coder consistency: the 20 hand-check answers coded a second time by the coder agree with its first pass on 18 of 20.
+Coder consistency: the 20 assistant-labelled answers coded a second time by the coder agree with its first pass on 18 of 20.

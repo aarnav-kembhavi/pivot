@@ -1,6 +1,6 @@
 # Trace coding extensions (plan: data/trace/analysis_plan.md, Extensions)
 
-Coder: Claude Haiku 5.5, default sampling, same prompt. Quotes for E2: data/trace/sonnet_x8095_quotes.md. Human check export (E3): data/traces/human_check.md, labels in data/traces/coder_labels.json.
+Coder: Claude Haiku 5.5, default sampling, same prompt. Quotes for E2: data/trace/sonnet_x8095_quotes.md. E3 export of 30 answers (the labels later written for it were LLM generated and are invalid: data/traces/invalid/llm_labels_not_human.md); coder labels in data/traces/coder_labels.json.
 
 ## E1. Sonnet ablation on MP_A: what the answers say, per condition
 
