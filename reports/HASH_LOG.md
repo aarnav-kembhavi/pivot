@@ -8,3 +8,4 @@ cfea15abab661e8473f5f45dd9834069459fc7cf6c08334d005a3124932c476c  reports/plans/
 50921d716360614a86feac7ab1c23a2b15b984359cebc09fc0d2818b66de99d1 *reports/plans/HOLDOUT_MPB.md  2026-12-11T17:47:16Z  MP_B holdout plan, before MP_B is opened
 f84a3c4231af72540483b48c9256200ec1b24bb09f03a97ed5593d9ac4a6674e *reports/plans/HUMAN_CHECK2.md  2026-12-11T18:00:16Z  blind trace check 2 plan, before any coder call
 18bb0df9458ff76fae8a14c36722ea128e1f05fb9b2d11f5f34de816f753bede *reports/plans/HUMAN_CHECK2.md  2026-12-11T18:05:46Z  plan amendment (B labels, coder verification), before the verification calls
+685a1c747ac2286af959231e4cb38d96c394e4f4d68b506ea13902914152029a *reports/plans/TRACES_V2.md  2026-12-11T20:52:48Z  trace recoding v2 plan, before any coder call
