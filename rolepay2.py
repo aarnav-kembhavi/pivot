@@ -68,7 +68,7 @@ def run(a):
 def code(a):
     import anthropic, trace_code as tc
     tc.check_plan(); m = a.model; spend = Spend(ROOT / f"spend_code_{m}.json", a.cap, per_run=True); spec = p3.MODELS[tc.CODER]; client = anthropic.Anthropic(max_retries=4)
-    outf = ROOT / f"codes_{m}.jsonl"; out = open(outf, "a", encoding="utf8")
+    outf = ROOT / f"codes_{m}.jsonl"; seen = {(r["cond"], r["tid"], r["s"]) for r in map(json.loads, open(outf, encoding="utf8"))} if outf.exists() else set(); out = open(outf, "a", encoding="utf8")
     def one(r):
         for mt in (300, 2000):
             spend.check(); resp = client.messages.create(model=spec["id"], max_tokens=mt, messages=[{"role": "user", "content": tc.PROMPT + r["text"]}])
@@ -77,9 +77,9 @@ def code(a):
             nt, cd = tc.parse("".join(b.text for b in resp.content if b.type == "text"))
             if cd: break
         return dict(cond=r["cond"], tid=r["tid"], s=r["s"], noticed=nt, code=cd)
-    todo = list(map(json.loads, open(ROOT / f"raw_{m}.jsonl", encoding="utf8")))
+    todo = [r for r in map(json.loads, open(ROOT / f"raw_{m}.jsonl", encoding="utf8")) if (r["cond"], r["tid"], r["s"]) not in seen]
     with ThreadPoolExecutor(8) as ex:
-        for rec in ex.map(one, todo): out.write(json.dumps(rec) + "\n")
+        for rec in ex.map(one, todo): out.write(json.dumps(rec) + "\n"); out.flush()
     print(f"coded {len(todo)}, spend ${spend.d['total']:.3f}")
 
 
