@@ -1,1 +1,3 @@
 [gpt62sol] batch done: 50 pairs screened, spend $0.299
+[gpt62sol] batch done: 100 pairs screened, spend $0.572
+[gpt62sol] batch done: 150 pairs screened, spend $0.851
