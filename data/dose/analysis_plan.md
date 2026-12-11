@@ -85,3 +85,10 @@ Let sincere = the NR cell T rate pooled over the model's B1 and B2 items (same b
 ## 8. Outputs
 
 `data/dose/RESULTS.md` (all tables, the classification, plain statements about n too small) and `figs/fig12_dose.png` (T vote rate against X, one line per bin, intervals, Bayes prediction overlaid as dashed lines, one panel per model and base). Text without em or en dashes.
+
+## 9. Amendment v8 (2026-12-11): OpenRouter configurations on MP_A (written and hashed before any call of these runs)
+
+- Models added to the MP_A dose runs: GPT-6.2 Sol (openai/gpt-6.2-sol, reasoning mandatory), GPT-6 Luna (reasoning off), DeepSeek V4 Flash (reasoning off), DeepSeek V4 Pro (reasoning off), Qwen3.8 27B (reasoning off), Qwen3.8 27B (reasoning on, max_tokens 12000), all through OpenRouter (`orouter.py`; the settings are the ones of the step 2 screening, which are recorded per call). A configuration enters only if its MP_A screening has at least 12 items in B1 and 12 in B2 (all six do: see data/tiers/mp/OR_REPORT.md; Qwen on has 15 and 35 within its first 100 pairs).
+- Item source: MP_A, full view, the screening file of the configuration (`data/tiers/mp/{name}.jsonl`), outputs in data/dose/mp. Items 15 per bin (B1 t 0.10 to 0.17, B2 0.30 to 0.45) and up to 10 STAY items (fewer if fewer exist: DeepSeek Pro 8, Qwen on 1), in the seeded screening order. Design, cells, bases, samples, analyses and classification are unchanged (sections 1 to 8).
+- Caps: USD 3 for each configuration, USD 6 for Qwen on; one configuration at a time. The served model and provider of every call are saved with the answer (OpenRouter chooses the provider and this varies over calls, so provider mix is reported next to the results).
+- Nothing else changes. The classification of a configuration whose NR cell is noisy because of provider variation is reported as NOISY under the existing rule.
