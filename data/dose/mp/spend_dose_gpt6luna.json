@@ -1,0 +1,12 @@
+{
+ "total": 0.0014465,
+ "by_model": {
+  "openai/gpt-6-luna": {
+   "usd": 0.0014465,
+   "in": 10350,
+   "out": 823,
+   "calls": 20
+  }
+ },
+ "max_call": 9.89e-05
+}
