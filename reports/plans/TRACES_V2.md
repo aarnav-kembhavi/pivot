@@ -20,3 +20,6 @@ Cap USD 25 total, enforced on list prices (Sonnet 2 and 10, Haiku 0.1 and 0.5 US
 6. Haiku vs Sonnet agreement and Cohen's kappa (4 categories and mentions vs c-not, 10,000 bootstrap resamples of answers, seed 20261231) on the full existing set and by file.
 7. New models: shares per model, base and cell, plus the shares among answers voting T, and the visible reasoning note.
 v1 numbers are copied from the existing code outputs (same builders re-run on v1 files), not retyped.
+
+## Amendment 2026-12-12 (before the call)
+The cap of USD 25 stopped the second samples of Gemini 3.8 Flash at 168 of 380 answers (spend 24.89). The owner asked to finish them with the remaining balance. Cap for this last step raised to USD 27 total (about USD 1.1 estimated for the 212 remaining answers); same coder, prompt and settings.

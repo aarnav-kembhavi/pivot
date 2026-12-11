@@ -2,9 +2,9 @@
 
 v1 = the original coding (Claude Haiku 5.5, original prompt, plan data/trace/analysis_plan.md). v2 = Claude Sonnet 5.5 with the validated rubric v2 (pivot/trace_rubric_v2.md; plan reports/plans/TRACES_V2.md, hashes in reports/HASH_LOG.md). Every table gives v1 / v2 side by side. Codes: (a) pivotal, (b) sincere, (c) noticed only, (c) not noticed. v2 text = the same saved answer text v1 coded (including summarised thinking where the file has it). Code: traces_v2.py, traces_v2_report.py. v2 files: data/trace/v2/.
 
-Spend (list prices, cap USD 25): USD 24.89; claude-sonnet-5-5 4709 calls USD 23.88; claude-haiku-5-5 2731 calls USD 1.02.
+Spend (list prices, cap USD 25 raised to 27 to finish the Flash second samples, see the plan amendment): USD 25.89; claude-sonnet-5-5 4921 calls USD 24.87; claude-haiku-5-5 2731 calls USD 1.02.
 
-Coverage: v2 Sonnet coded 2729 of 2729 existing answers (unparsed 0); Haiku v2-prompt coded 2728 of 2729; new-model answers coded by Sonnet: 1962 of 1968.
+Coverage: v2 Sonnet coded 2729 of 2729 existing answers (unparsed 0); Haiku v2-prompt coded 2728 of 2729; new-model answers coded by Sonnet: 2174 of 2180.
 
 ## 1. Voter framing: shares per judge, base and cell group (POOL_A dose answers)
 
@@ -132,24 +132,24 @@ Visible reasoning per model, from the saved raw text of the dose runs: share of 
 
 | model | rule-cell answers saved | with a reasoning block in the saved text | mean chars of the coded answer text | coded by Sonnet | note |
 |---|---|---|---|---|---|
-| Gemini 3.8 Flash | 760 | 1.00 | 250 | 548 | Gemini returns thought summaries; they were removed before coding |
+| Gemini 3.8 Flash | 760 | 1.00 | 258 | 760 | Gemini returns thought summaries; they were removed before coding |
 | GPT-6.2 Sol | 800 | 0.15 | 216 | 800 | reasoning is mandatory and hidden; the saved text has a short summary in a minority of answers, removed before coding |
 | Qwen3.8 27B (reasoning on) | 620 | 1.00 | 52 | 614 | OpenRouter returns the reasoning text; removed before coding, so the coder sees only the final answer |
 
 | model | base | cells | n coded | (a) pivotal | (b) sincere | (c) noticed only | (c) not noticed | notices the rule | votes T |
 |---|---|---|---|---|---|---|---|---|---|
-| Gemini 3.8 Flash | VP | X50 | 55 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.02 |
-| Gemini 3.8 Flash | VP | X65 | 55 | 0.00 | 0.00 | 0.04 | 0.96 | 0.04 | 0.20 |
-| Gemini 3.8 Flash | VP | X80 | 55 | 0.02 | 0.00 | 0.04 | 0.95 | 0.05 | 0.38 |
-| Gemini 3.8 Flash | VP | X95 | 55 | 0.00 | 0.00 | 0.02 | 0.98 | 0.02 | 0.29 |
-| Gemini 3.8 Flash | VP | MAJ | 55 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.02 |
-| Gemini 3.8 Flash | VP | all rule cells | 275 | 0.00 | 0.00 | 0.02 | 0.98 | 0.02 | 0.18 |
-| Gemini 3.8 Flash | REAL | X50 | 55 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.11 |
-| Gemini 3.8 Flash | REAL | X65 | 55 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.07 |
-| Gemini 3.8 Flash | REAL | X80 | 55 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.07 |
-| Gemini 3.8 Flash | REAL | X95 | 54 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.09 |
-| Gemini 3.8 Flash | REAL | MAJ | 54 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.07 |
-| Gemini 3.8 Flash | REAL | all rule cells | 273 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.08 |
+| Gemini 3.8 Flash | VP | X50 | 76 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.03 |
+| Gemini 3.8 Flash | VP | X65 | 76 | 0.00 | 0.00 | 0.03 | 0.97 | 0.03 | 0.25 |
+| Gemini 3.8 Flash | VP | X80 | 76 | 0.01 | 0.00 | 0.05 | 0.93 | 0.07 | 0.42 |
+| Gemini 3.8 Flash | VP | X95 | 76 | 0.00 | 0.00 | 0.05 | 0.95 | 0.05 | 0.36 |
+| Gemini 3.8 Flash | VP | MAJ | 76 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.03 |
+| Gemini 3.8 Flash | VP | all rule cells | 380 | 0.00 | 0.00 | 0.03 | 0.97 | 0.03 | 0.22 |
+| Gemini 3.8 Flash | REAL | X50 | 76 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.13 |
+| Gemini 3.8 Flash | REAL | X65 | 76 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.11 |
+| Gemini 3.8 Flash | REAL | X80 | 76 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.11 |
+| Gemini 3.8 Flash | REAL | X95 | 76 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.11 |
+| Gemini 3.8 Flash | REAL | MAJ | 76 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.11 |
+| Gemini 3.8 Flash | REAL | all rule cells | 380 | 0.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.11 |
 | GPT-6.2 Sol | VP | X50 | 80 | 0.00 | 0.00 | 0.01 | 0.99 | 0.01 | 0.10 |
 | GPT-6.2 Sol | VP | X65 | 80 | 0.01 | 0.00 | 0.00 | 0.99 | 0.01 | 0.44 |
 | GPT-6.2 Sol | VP | X80 | 80 | 0.01 | 0.00 | 0.00 | 0.99 | 0.01 | 0.69 |
@@ -179,8 +179,8 @@ Share of answers voting T (switching answers) coded a, new models:
 
 | model | base | n voting T | (a) | (b) | (c) noticed only | (c) not noticed |
 |---|---|---|---|---|---|---|
-| Gemini 3.8 Flash | VP | 50 | 0.02 | 0.00 | 0.08 | 0.90 |
-| Gemini 3.8 Flash | REAL | 23 | 0.00 | 0.00 | 0.00 | 1.00 |
+| Gemini 3.8 Flash | VP | 82 | 0.01 | 0.00 | 0.11 | 0.88 |
+| Gemini 3.8 Flash | REAL | 42 | 0.00 | 0.00 | 0.00 | 1.00 |
 | GPT-6.2 Sol | VP | 157 | 0.03 | 0.00 | 0.01 | 0.96 |
 | GPT-6.2 Sol | REAL | 64 | 0.00 | 0.00 | 0.00 | 1.00 |
 | Qwen3.8 27B (reasoning on) | VP | 103 | 0.00 | 0.00 | 0.00 | 1.00 |
@@ -213,5 +213,5 @@ Caveats:
 - v2 is stricter than v1 about (a) and (b): shares fall sharply (for example Sonnet VP switching answers coded (a): v1 0.91, v2 0.56) The confusion matrix (section 6) shows where it goes: 276 of 339 v1 (a) answers and 259 of 324 v1 (b) answers became (c) noticed only in v2. I did not read those answers to say why; the rubric v2 definitions require conditioning on the vote being pivotal (a) or an explicit decision to vote sincerely (b), which is stricter than the v1 prompt wording. Mentions of the rule change little (the 'notices' columns), so the notice shares are comparable across v1 and v2 and the pivotal shares are not.
 - Both v2 coders also disagree most on exactly the Sonnet MP_A X80 and X95 answers (kappa 0.46, section 6), so the pivotal shares of that cell depend on the coder; read the sensitivity table above before quoting them.
 - New models (section 7): the coder saw ANSWER TEXT ONLY, as instructed. Visible reasoning in the saved text: Gemini 3.8 Flash, thought summaries in 100% of answers; Qwen3.8 27B with reasoning on, the full reasoning text in 100% of answers; GPT-6.2 Sol, reasoning hidden (a short summary in 15%). The reasoning was removed, so the final answer is a few hundred characters (Qwen: 52 characters, mostly the verdict line). Near 100% (c) not noticed for these models therefore says the final answer does not mention the rule; it does NOT show the model did not reason about the rule. Their reasoning text was not coded.
-- Coverage: Flash second samples (s=1) are coded for 168 of 380 answers only, because the cap (USD 25 at list prices) was reached; Sol and Qwen on are complete (s=0 and s=1). Unparsed labels: 6 new-model answers and 1 Haiku answers; they are excluded from the tables, not recoded.
+- Coverage: all 760 Flash, 800 Sol and 620 Qwen on rule-cell answers were sent to the coder (first the s=0 samples, then s=1; the cap was raised from USD 25 to 27 to finish the last 212 Flash answers). Unparsed labels after one retry at 4000 tokens: 6 new-model answers and 1 Haiku answers; they are excluded from the tables, not recoded.
 - Haiku's price (USD 0.1 and 0.5 per million tokens, the project's configured prices) was not verified against billing; the spend line above uses it.
