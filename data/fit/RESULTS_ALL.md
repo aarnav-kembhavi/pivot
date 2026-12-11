@@ -32,3 +32,6 @@ Batch 9 additions: reports/fits_all.csv holds, for every fit above, the vote cou
 
 ## Batch 9 addendum: pinned-provider fits (MP_A)
 DeepSeek V4 Pro (Relace) VP w -0.06 [-0.26, 0.04], REAL w -0.01 [-0.14, 0.07]; Qwen3.8 27B off (Wafer) VP w 0.02 [-0.16, 0.16], REAL w 0.05 [-0.06, 0.16]; Bayes (w=1) rejected in all four (LR 133 to 270). Details: reports/partD_fits.md, reports/BATCH9_RESULTS.md.
+
+## Batch 10 addendum: MP_B sealed holdout (Sonnet 5.5, Gemini 3.8 Flash, GPT-6.2 Sol)
+All six MP_A class labels replicate on MP_B (Sonnet VP TRACKS, Flash VP INCONCLUSIVE, Sol VP TRACKS, all three REAL BLIND). w on MP_B vs MP_A: Sonnet VP 0.21 [0.14, 0.29] vs 0.14 [0.06, 0.23]; Flash VP 0.19 [0.13, 0.25] vs 0.25 [0.19, 0.31]; Sol VP 0.72 [0.60, 0.85] vs 0.63 [0.52, 0.76]; REAL: Flash 0.01, Sol -0.04, Sonnet not identified (0 T votes on both pools). w=1 rejected in every fit. Details and per-finding verdicts: reports/HOLDOUT_MPB.md.

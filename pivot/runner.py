@@ -417,7 +417,7 @@ class OpenRouterBackend:
     def _call(self, prompt, max_new, temperature):
         import orouter
         spec = dict(id=self.name, reasoning=self.spec.get("reasoning", {"enabled": False}), max_out=max_new)
-        if self.spec.get("pin"): spec["pin"] = self.spec["pin"]
+        if self.spec.get("provider"): spec["provider"] = self.spec["provider"]
         last = None
         for attempt in range(12):
             try:

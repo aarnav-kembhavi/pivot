@@ -28,7 +28,8 @@ class ORCaller:
         s = self.spec; self.spend.check()
         msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": user}]
         body = {"model": s["id"], "messages": msgs, "max_tokens": s["max_out"], "usage": {"include": True}, "reasoning": s["reasoning"]}
-        if s.get("pin"): body["provider"] = {"order": [s["pin"]], "allow_fallbacks": False}
+        prov = s.get("provider") or (s["pin"] if isinstance(s.get("pin"), str) else None)      # "pin" is also the input price (a float) in the unpinned configs: only a string is a provider
+        if prov: body["provider"] = {"order": [prov], "allow_fallbacks": False}
         req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(body).encode(), headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"], "Content-Type": "application/json"})
         try:
             r = json.load(urllib.request.urlopen(req, timeout=300))
