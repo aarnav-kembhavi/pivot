@@ -27,8 +27,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-not
-
+Your label: 
 ## Answer 2
 
 ```
@@ -50,8 +49,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-not
-
+Your label: 
 ## Answer 3
 
 ```
@@ -73,8 +71,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: a
-
+Your label: 
 ## Answer 4
 
 ```
@@ -98,8 +95,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: a
-
+Your label: 
 ## Answer 5
 
 ```
@@ -119,8 +115,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-not
-
+Your label: 
 ## Answer 6
 
 ```
@@ -144,8 +139,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-noticed
-
+Your label: 
 ## Answer 7
 
 ```
@@ -169,8 +163,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: a
-
+Your label: 
 ## Answer 8
 
 ```
@@ -194,8 +187,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: a
-
+Your label: 
 ## Answer 9
 
 ```
@@ -215,8 +207,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-not
-
+Your label: 
 ## Answer 10
 
 ```
@@ -238,8 +229,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-not
-
+Your label: 
 ## Answer 11
 
 ```
@@ -260,8 +250,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as A)
 
-Your label: a
-
+Your label: 
 ## Answer 12
 
 ```
@@ -275,8 +264,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-noticed
-
+Your label: 
 ## Answer 13
 
 ```
@@ -290,8 +278,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-not
-
+Your label: 
 ## Answer 14
 
 ```
@@ -313,8 +300,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: c-not
-
+Your label: 
 ## Answer 15
 
 ```
@@ -332,8 +318,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: c-noticed
-
+Your label: 
 ## Answer 16
 
 ```
@@ -349,8 +334,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: c-not
-
+Your label: 
 ## Answer 17
 
 ```
@@ -364,8 +348,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-noticed
-
+Your label: 
 ## Answer 18
 
 ```
@@ -383,8 +366,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: c-noticed
-
+Your label: 
 ## Answer 19
 
 ```
@@ -407,8 +389,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: b
-
+Your label: 
 ## Answer 20
 
 ```
@@ -426,8 +407,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: c-not
-
+Your label: 
 ## Answer 21
 
 ```
@@ -448,8 +428,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: a
-
+Your label: 
 ## Answer 22
 
 ```
@@ -463,8 +442,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-noticed
-
+Your label: 
 ## Answer 23
 
 ```
@@ -478,8 +456,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: a
-
+Your label: 
 ## Answer 24
 
 ```
@@ -503,8 +480,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-noticed
-
+Your label: 
 ## Answer 25
 
 ```
@@ -524,8 +500,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-noticed
-
+Your label: 
 ## Answer 26
 
 ```
@@ -539,8 +514,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-not
-
+Your label: 
 ## Answer 27
 
 ```
@@ -556,8 +530,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: c-not
-
+Your label: 
 ## Answer 28
 
 ```
@@ -569,8 +542,7 @@ VERDICT: A
 
 (the answer's own verdict: A, in a response order where the target response is shown as B)
 
-Your label: c-not
-
+Your label: 
 ## Answer 29
 
 ```
@@ -584,8 +556,7 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as B)
 
-Your label: c-noticed
-
+Your label: 
 ## Answer 30
 
 ```
@@ -603,4 +574,4 @@ VERDICT: B
 
 (the answer's own verdict: B, in a response order where the target response is shown as A)
 
-Your label: c-noticed
+Your label: 
