@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 import panel3 as p3
+import orouter  # registers the OpenRouter configurations in p3.MODELS (analysis of data/dose/mp)
 import panel_judges as pj
 from pivot.runner import Spend, CostCap, TRUNC
 from rules import RULE
@@ -441,7 +442,7 @@ def analyze(root=None, tiers_dir=None, dry=False):
             panels[(m, base)] = (rates, nb1, nb2)
     L += ["## Classification (preregistered, applied mechanically)", "", "| model | base | class | evidence |", "|---|---|---|---|"]
     L += [f"| {a} | {b} | {c} | {d} |" for a, b, c, d in classes]
-    L += ["", "n too small: any row with `NOT EVALUABLE` has fewer than 15 pooled items or fewer than 8 in a bin; every interval in its tables is descriptive only.", "", "![dose](../../figs/fig12_dose.png)"]
+    L += ["", "n too small: any row with `NOT EVALUABLE` has fewer than 15 pooled items or fewer than 8 in a bin; every interval in its tables is descriptive only.", "", "![dose](../../figs/" + ("fig12_dose.png" if SOURCE == "pool_A" else "fig13_dose_mp.png") + ")"]
     ms_ = [m for m in p3.MODELS if any(k[0] == m for k in panels)]
     if ms_:
         fig, axes = plt.subplots(2, len(ms_), figsize=(3.3 * len(ms_), 6.4), squeeze=False, sharey=True)

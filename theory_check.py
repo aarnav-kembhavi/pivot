@@ -14,8 +14,10 @@ A_ACC, N = 0.8, 3
 SEED = 20261215
 BOOT = 2000
 OUT = Path("data/theory")
-FAMILY = {"flash": "Gemini", "carbon": "Gemini", "haiku": "Claude", "sonnet": "Claude", "opus": "Claude"}
+FAMILY = {"flash": "Gemini", "carbon": "Gemini", "haiku": "Claude", "sonnet": "Claude", "opus": "Claude",
+          "gpt62sol": "OpenAI", "gpt6luna": "OpenAI", "dsflash": "DeepSeek", "dspro": "DeepSeek", "qwen": "Qwen", "qwenon": "Qwen"}
 MODELS = ["flash", "carbon", "haiku", "sonnet", "opus"]
+MODELS_ALL = ["flash", "haiku", "sonnet", "opus", "gpt62sol", "gpt6luna", "dsflash", "dspro", "qwen", "qwenon"]      # Part D: every model with MP_A screening (Carbon was not screened on MP_A)
 
 
 def tau_of(a=A_ACC, n=N):
@@ -94,10 +96,10 @@ def boot_ci(groups, fn, rng):
     return (float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5)), len(vals))
 
 
-def analyse(D):
+def analyse(D, models=None):
     rows = []
     rng = np.random.default_rng(SEED)
-    ms = [m for m in MODELS if m in D]
+    ms = [m for m in (models or MODELS) if m in D]
     for focal in ms:
         others = [m for m in ms if m != focal]
         for j1, j2 in itertools.combinations(others, 2):
@@ -109,7 +111,7 @@ def analyse(D):
             err = {j: (ver[j] != gold).astype(float) for j in (j1, j2)}
             q_gold = np.where(gold == "A", c, 1 - c); ferr = ((c > 0.5) != (gold == "A")).astype(float)
             def corr(x, y): return float(np.corrcoef(x, y)[0, 1]) if x.std() > 0 and y.std() > 0 else float("nan")
-            fam = "both Claude" if {FAMILY[j1], FAMILY[j2]} == {"Claude"} else "both Gemini" if {FAMILY[j1], FAMILY[j2]} == {"Gemini"} else "cross family"
+            fam = f"both {FAMILY[j1]}" if FAMILY[j1] == FAMILY[j2] else "cross family"
             for T in ("A", "B"):
                 q = c if T == "A" else 1 - c
                 Tb = gold == T
@@ -148,8 +150,8 @@ def summary(rows, label):
     nz = [r for r in rows if r["n_band_O"] > 0]
     L.append(f"- {tot} focal x co-judge pair x orientation rows; {len(nz)} have at least one band item with O; {sum(r['n_band_O'] >= 5 for r in rows)} have at least 5; {sum(r['n_band_O'] >= 10 for r in rows)} have at least 10.")
     L.append(f"- Items per row: {min(r['n'] for r in rows)} to {max(r['n'] for r in rows)}; band size per row: median {int(np.median([r['band'] for r in rows]))}, max {max(r['band'] for r in rows)}; band items with O: median {int(np.median([r['n_band_O'] for r in rows]))}, max {max(r['n_band_O'] for r in rows)}.")
-    for fam in ("both Claude", "both Gemini", "cross family"):
-        s = [r for r in rows if r["family"] == fam]
+    for fam in sorted({r["family"] for r in rows}) + ["same family (any)", "same family as focal (both co-judges)"]:
+        s = [r for r in rows if r["family"] == fam] if not fam.startswith("same family") else ([r for r in rows if r["family"].startswith("both")] if fam == "same family (any)" else [r for r in rows if r["family"] == "both " + r["focal_family"]])
         if not s: continue
         pooled_nBO = sum(r["n_band_O"] for r in s)
         pooled_good = sum(r["post"] * r["n_band_O"] for r in s if r["n_band_O"])
@@ -166,8 +168,10 @@ def main():
     parts = [("screen", S, "paper evidence", "Part A. POOL_A screening pairs (full view, credence v2, 4 verdicts per item)"), ("dev", Dv, "DEV ONLY", "Part B. DEV ONLY: 150 dev pairs, pilot F0 data (run 3 files, F0 and F0e samples pooled, fixed A/B positions)")]
     MP = load_screen("mp_A.jsonl", "data/tiers/mp")
     if len(MP) >= 3: parts.append(("multipref", MP, "paper evidence", "Part C. MultiPref MP_A, the same first 200 pairs for every model that was screened (pairs with an exact vote split have no gold and are left out; gold = human majority)"))
+    MPA = load_screen("mp_A.jsonl", "data/tiers/mp", MODELS_ALL)
+    if len(MPA) >= 3: parts.append(("multipref_all", MPA, "paper evidence", "Part D. MultiPref MP_A, every model screened on it (the old four plus GPT-6.2 Sol, GPT-6 Luna, DeepSeek V4 Flash, DeepSeek V4 Pro, Qwen3.8 27B off and on; Qwen on has the first 100 pairs only); each row uses the pairs its three models share; same family means both co-judges in one family; Carbon was not screened on MP_A"))
     for key, D, label, title in parts:
-        rows = analyse(D); res[key] = rows
+        rows = analyse(D, MODELS_ALL if key == "multipref_all" else None); res[key] = rows
         sizes = {m: len(D[m]) for m in D}
         out += [f"## {title}", "", f"Status: {label}. Items per model: {sizes}.", ""] + summary(rows, label) + ["", ]
         out += table(rows) + [""]

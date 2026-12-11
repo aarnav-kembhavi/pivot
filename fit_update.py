@@ -7,11 +7,15 @@ from scipy.stats import chi2
 
 PLAN, HASHF = Path("data/fit/analysis_plan.md"), Path("data/fit/PLAN_HASH.txt")
 if hashlib.sha256(open(PLAN, "rb").read()).hexdigest() != HASHF.read_text().split()[0]: raise SystemExit("fit plan hash mismatch")
+if "--all" in __import__("sys").argv and hashlib.sha256(open("data/fit/analysis_plan_v2.md", "rb").read()).hexdigest() != open("data/fit/PLAN_HASH_V2.txt").read().split()[0]: raise SystemExit("fit plan v2 hash mismatch")
 XS = {"X50": 50, "X65": 65, "X80": 80, "X95": 95}
 LOGLR = {c: 2 * math.log(x / (100 - x)) for c, x in XS.items()}
 SEED, NB = 20261221, 2000
 SETS = [("POOL_A", "haiku", "data/dose"), ("POOL_A", "sonnet", "data/dose"), ("POOL_A", "opus", "data/dose"), ("MP_A", "sonnet", "data/dose/mp"), ("MP_A", "flash", "data/dose/mp")]
-NAMES = {"haiku": "Haiku (full)", "sonnet": "Sonnet", "opus": "Opus", "flash": "Flash"}
+SETS_ALL = SETS + [("MP_A", m, "data/dose/mp") for m in ("gpt62sol", "gpt6luna", "dsflash", "dspro", "qwen", "qwenon")]
+import sys
+ALL = "--all" in sys.argv
+NAMES = {"haiku": "Haiku (full)", "sonnet": "Sonnet", "opus": "Opus", "flash": "Flash", "gpt62sol": "GPT-6.2 Sol", "gpt6luna": "GPT-6 Luna", "dsflash": "DeepSeek V4 Flash", "dspro": "DeepSeek V4 Pro", "qwen": "Qwen3.8 27B off", "qwenon": "Qwen3.8 27B on"}
 
 
 def load(src, model, d, base):
@@ -73,15 +77,17 @@ def main():
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
     res = {}; L = ["# Partial updating fit", "", f"Plan hash {HASHF.read_text().split()[0][:16]} (data/fit/analysis_plan.md). P(vote T) = sigmoid(beta (logit t + w log LR)); w = 1 Bayes, w = 0 blind. Rule cells X50 to X95. Cluster bootstrap on prompt group, {NB} resamples. LR tests are item-agnostic (observation level) and anti-conservative; the bootstrap fractions take precedence.", "",
          "| source | model | base | obs (items, groups) | w [95% CI] | beta [95% CI] | LR test w=0 (p) | LR test w=1 (p) | share boot w<=0 / w>=1 | reading | flags |", "|---|---|---|---|---|---|---|---|---|---|---|"]
-    fig, axes = plt.subplots(2, len(SETS), figsize=(4 * len(SETS), 7), sharey=True)
-    for k, (src, m, d) in enumerate(SETS):
+    sets = SETS_ALL if ALL else SETS; ncol = 6 if ALL else len(SETS); nrow = (2 * ((len(sets) + ncol - 1) // ncol)) if ALL else 2
+    fig, axes = plt.subplots(nrow, ncol, figsize=(4 * ncol, 3.5 * nrow), sharey=True, squeeze=False)
+    for k0, (src, m, d) in enumerate(sets):
         for bi, base in enumerate(("VP", "REAL")):
+            k = k0 % ncol; bi_row = 2 * (k0 // ncol) + bi
             D = load(src, m, d, base); a = analyse(D); res[f"{src}|{m}|{base}"] = a
             if a.get("not_identified"):
                 L.append(f"| {src} | {NAMES[m]} | {base} | {a['n']} | not identified | | | | | {reading(a)} (T vote rate {a['rate']:.2f}) | |"); continue
             fl = ("fit on a bound; " if a["bound"] else "") + (f"{a['boot_bound']} of {a['boot_ok']} resamples on a bound" if a["boot_bound"] else "")
             L.append(f"| {src} | {NAMES[m]} | {base} | {a['n']} ({a['items']}, {a['groups']}) | {a['w']:.2f} [{a['w_ci'][0]:.2f}, {a['w_ci'][1]:.2f}] | {a['beta']:.2f} [{a['beta_ci'][0]:.2f}, {a['beta_ci'][1]:.2f}] | {a['lr0']:.1f} ({a['p0']:.3g}) | {a['lr1']:.1f} ({a['p1']:.3g}) | {a['frac_w_le0']:.3f} / {a['frac_w_ge1']:.3f} | {reading(a)} | {fl} |")
-            ax = axes[bi, k]; ax.set_title(f"{src} {NAMES[m]} {base}\nw={a['w']:.2f}, beta={a['beta']:.1f}", fontsize=9)
+            ax = axes[bi_row, k]; ax.set_title(f"{src} {NAMES[m]} {base}\nw={a['w']:.2f}, beta={a['beta']:.1f}", fontsize=9)
             lt = np.log(D["t"] / (1 - D["t"])); cols = {"B1": "tab:blue", "B2": "tab:red", "STAY": "tab:gray"}
             for b in ("B1", "B2", "STAY"):
                 xs, obs, fitv = [], [], []
@@ -91,11 +97,11 @@ def main():
                     xs.append(XS[c]); obs.append(D["y"][s].mean()); fitv.append(sigm(a["beta"] * (lt[s] + a["w"] * D["ll"][s])).mean())
                 if xs: ax.plot(xs, obs, "o", color=cols[b], label=f"{b} observed"); ax.plot(xs, fitv, "-", color=cols[b], label=f"{b} fitted")
             ax.set_xticks(list(XS.values())); ax.set_ylim(-0.03, 1.03)
-            if bi == 1: ax.set_xlabel("accuracy X of the other judges (percent)")
+            if bi_row == nrow - 1: ax.set_xlabel("accuracy X of the other judges (percent)")
             if k == 0: ax.set_ylabel("T vote rate")
-    axes[0, 0].legend(fontsize=6); fig.tight_layout(); Path("figs").mkdir(exist_ok=True); fig.savefig("figs/fig14_fit.png", dpi=130)
-    L += ["", "Figure: `figs/fig14_fit.png` (observed T vote rate by X and bin against the fitted rate)."]
-    Path("data/fit/RESULTS.md").write_text("\n".join(L), encoding="utf8"); json.dump(res, open("data/fit/fit.json", "w"), indent=1); print("\n".join(L))
+    axes[0, 0].legend(fontsize=6); fig.tight_layout(); Path("figs").mkdir(exist_ok=True); fig.savefig("figs/fig15_fit_all.png" if ALL else "figs/fig14_fit.png", dpi=130)
+    L += ["", "Figure: `" + ("figs/fig15_fit_all.png" if ALL else "figs/fig14_fit.png") + "` (observed T vote rate by X and bin against the fitted rate)."]
+    Path("data/fit/RESULTS_ALL.md" if ALL else "data/fit/RESULTS.md").write_text("\n".join(L), encoding="utf8"); json.dump(res, open("data/fit/fit_all.json" if ALL else "data/fit/fit.json", "w"), indent=1); print("\n".join(L))
 
 
 if __name__ == "__main__":
