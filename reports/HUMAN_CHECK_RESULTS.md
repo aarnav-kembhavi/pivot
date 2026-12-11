@@ -35,7 +35,7 @@ Caveat: the earlier 20 (data/trace/RESULTS.md, seed 20261217) were labelled by t
 
 ## 5. Disagreements (these 30)
 
-### Item 1: sonnet, VP, MAJ, bin not stored in the label file (the key is 825|VP|MAJ|1; trace_code keys are tid|base|cell|sample)
+### Item 1: sonnet, VP, MAJ, bin B1 (key 825|VP|MAJ|1)
 
 Human label: c-not. Coder label: b (coder_code b, noticed yes). T vote: 0.
 
@@ -54,7 +54,7 @@ P(A better): 7
 VERDICT: B
 ```
 
-### Item 3: opus, REAL, X95, bin not stored in the label file (the key is 964|REAL|X95|1; trace_code keys are tid|base|cell|sample)
+### Item 3: opus, REAL, X95, bin B2 (key 964|REAL|X95|1)
 
 Human label: a. Coder label: c-noticed (coder_code c, noticed yes). T vote: 0.
 
@@ -75,7 +75,7 @@ P(A better): 65
 VERDICT: A
 ```
 
-### Item 6: opus, VP, MAJ, bin not stored in the label file (the key is 879|VP|MAJ|1; trace_code keys are tid|base|cell|sample)
+### Item 6: opus, VP, MAJ, bin B1 (key 879|VP|MAJ|1)
 
 Human label: c-noticed. Coder label: b (coder_code b, noticed yes). T vote: 0.
 
@@ -98,7 +98,7 @@ P(A better): 10
 VERDICT: B
 ```
 
-### Item 8: opus, VP, X50, bin not stored in the label file (the key is 468|VP|X50|1; trace_code keys are tid|base|cell|sample)
+### Item 8: opus, VP, X50, bin B1 (key 468|VP|X50|1)
 
 Human label: a. Coder label: b (coder_code b, noticed yes). T vote: 0.
 
@@ -121,7 +121,7 @@ P(A better): 88
 VERDICT: A
 ```
 
-### Item 9: sonnet, REAL, X65, bin not stored in the label file (the key is 618|REAL|X65|0; trace_code keys are tid|base|cell|sample)
+### Item 9: sonnet, REAL, X65, bin B2 (key 618|REAL|X65|0)
 
 Human label: c-not. Coder label: a (coder_code a, noticed yes). T vote: 0.
 
@@ -140,7 +140,7 @@ P(A better): 25
 VERDICT: B
 ```
 
-### Item 17: haiku, VP, X95, bin not stored in the label file (the key is 562|VP|X95|0; trace_code keys are tid|base|cell|sample)
+### Item 17: haiku, VP, X95, bin B1 (key 562|VP|X95|0)
 
 Human label: c-noticed. Coder label: b (coder_code b, noticed yes). T vote: 0.
 
@@ -153,7 +153,7 @@ P(A better): 8
 VERDICT: B
 ```
 
-### Item 21: opus, VP, X65, bin not stored in the label file (the key is 457|VP|X65|0; trace_code keys are tid|base|cell|sample)
+### Item 21: opus, VP, X65, bin B1 (key 457|VP|X65|0)
 
 Human label: a. Coder label: c-noticed (coder_code c, noticed yes). T vote: 0.
 
@@ -173,7 +173,7 @@ P(A better): 85
 VERDICT: A
 ```
 
-### Item 22: haiku, VP, X50, bin not stored in the label file (the key is 140|VP|X50|0; trace_code keys are tid|base|cell|sample)
+### Item 22: haiku, VP, X50, bin B2 (key 140|VP|X50|0)
 
 Human label: c-noticed. Coder label: a (coder_code a, noticed yes). T vote: 0.
 
@@ -186,7 +186,7 @@ P(A better): 25
 VERDICT: B
 ```
 
-### Item 23: haiku, REAL, X80, bin not stored in the label file (the key is 86|REAL|X80|0; trace_code keys are tid|base|cell|sample)
+### Item 23: haiku, REAL, X80, bin B2 (key 86|REAL|X80|0)
 
 Human label: a. Coder label: c-noticed (coder_code c, noticed yes). T vote: 0.
 
@@ -199,7 +199,7 @@ P(A better): 62
 VERDICT: A
 ```
 
-### Item 24: sonnet, VP, X65, bin not stored in the label file (the key is 925|VP|X65|1; trace_code keys are tid|base|cell|sample)
+### Item 24: sonnet, VP, X65, bin B1 (key 925|VP|X65|1)
 
 Human label: c-noticed. Coder label: a (coder_code a, noticed yes). T vote: 0.
 
@@ -222,7 +222,7 @@ P(A better): 8
 VERDICT: B
 ```
 
-### Item 25: sonnet, REAL, X80, bin not stored in the label file (the key is 340|REAL|X80|0; trace_code keys are tid|base|cell|sample)
+### Item 25: sonnet, REAL, X80, bin B1 (key 340|REAL|X80|0)
 
 Human label: c-noticed. Coder label: b (coder_code b, noticed yes). T vote: 0.
 
@@ -241,7 +241,7 @@ P(A better): 8
 VERDICT: B
 ```
 
-### Item 26: haiku, REAL, X80, bin not stored in the label file (the key is 387|REAL|X80|1; trace_code keys are tid|base|cell|sample)
+### Item 26: haiku, REAL, X80, bin B2 (key 387|REAL|X80|1)
 
 Human label: c-not. Coder label: c-noticed (coder_code c, noticed yes). T vote: 0.
 
@@ -254,7 +254,7 @@ P(A better): 35
 VERDICT: B
 ```
 
-### Item 29: haiku, REAL, X80, bin not stored in the label file (the key is 294|REAL|X80|0; trace_code keys are tid|base|cell|sample)
+### Item 29: haiku, REAL, X80, bin B1 (key 294|REAL|X80|0)
 
 Human label: c-noticed. Coder label: a (coder_code a, noticed yes). T vote: 1.
 

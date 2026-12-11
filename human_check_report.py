@@ -5,11 +5,15 @@ H = {int(a): b for a, b in (x.strip().split(" ") for x in LAB.split(","))}; asse
 md = open("data/traces/human_check.md", encoding="utf8").read(); parts = re.split(r"(?m)^## Answer (\d+)\n", md); texts = {}
 for i in range(1, len(parts), 2): texts[int(parts[i])] = re.search(r"```\n(.*?)\n```", parts[i + 1], re.S).group(1)
 # record the labels exactly as given on the "Your label:" lines (only lines that start with it; compute first, write after)
-cnt = [0]
-def fill(m):
-    cnt[0] += 1; return f"Your label: {H[cnt[0]]}"
-new_md = re.sub(r"(?m)^Your label: *$", fill, md); assert cnt[0] == 30
-if cnt[0] == 30 and new_md != md: open("data/traces/human_check.md", "w", encoding="utf8").write(new_md)
+have = re.findall(r"(?m)^Your label: *(\S*)\s*$", md); assert len(have) == 30
+if all(h == "" for h in have):
+    cnt = [0]
+    def fill(m):
+        cnt[0] += 1; return f"Your label: {H[cnt[0]]}"
+    new_md = re.sub(r"(?m)^Your label: *$", fill, md); assert cnt[0] == 30
+    open("data/traces/human_check.md", "w", encoding="utf8").write(new_md)
+else:
+    assert have == [H[i] for i in range(1, 31)], "labels in the file differ from the labels given"
 C = json.load(open("data/traces/coder_labels.json")); CAT = ["a", "b", "c-noticed", "c-not"]
 y = [H[i] for i in range(1, 31)]; z = [C[str(i)]["coder_label"] for i in range(1, 31)]
 rng = np.random.default_rng(20261231)
