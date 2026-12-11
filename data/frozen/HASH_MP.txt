@@ -5,3 +5,4 @@ seed = 20261216
 sizes {'MP_A': 2691, 'MP_B': 2689}; groups crossing: 0
 split by prompt_group, stratified by source
 MP_B IS SEALED: no run may read it until the owner says so.
+UNSEALED 2026-12-11T17:47:23Z by owner instruction in chat; first read by the holdout run (reports/plans/HOLDOUT_MPB.md, hash in HASH_LOG)

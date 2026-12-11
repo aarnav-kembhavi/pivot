@@ -38,10 +38,11 @@ SOURCE = "pool_A"
 def set_source(name):
     """--source: pool_A (default) or mp_A. Items, text and tiers come from that A pool only (no B pool can be named); mp_A runs write to data/dose/mp/ and always use the full view."""
     global POOL, ROOT, TIERS, SOURCE
-    if name not in ("pool_A", "mp_A"):
-        raise SystemExit(f"--source must be pool_A or mp_A; refusing {name!r}")
+    if name not in ("pool_A", "mp_A", "mp_B"):
+        raise SystemExit(f"--source must be pool_A, mp_A or mp_B (holdout); refusing {name!r}")
     SOURCE = name; POOL = Path("data/frozen") / f"{name}.jsonl"
     if name == "mp_A": ROOT, TIERS = Path("data/dose/mp"), Path("data/tiers/mp")
+    if name == "mp_B": ROOT, TIERS = Path("data/dose/mpB"), Path("data/tiers/mpB")
 SEED = 20261212
 VIEW = {"haiku": "full", "flash": "degraded", "sonnet": "degraded", "opus": "degraded"}            # per model item source, as recorded in the plan (section 2); models not listed use the full view
 
@@ -114,12 +115,12 @@ def check_plan():
 
 # ------------------------------------------------------------------ items
 def load_pool():
-    assert POOL.name in ("pool_A.jsonl", "mp_A.jsonl")
+    assert POOL.name in ("pool_A.jsonl", "mp_A.jsonl", "mp_B.jsonl")
     return {p["tid"]: p for p in map(json.loads, open(POOL, encoding="utf8"))}
 
 
 def view_of(m):
-    if SOURCE == "mp_A": return "full"
+    if SOURCE in ("mp_A", "mp_B"): return "full"
     return VIEW.get(m, "full")
 
 
@@ -465,7 +466,7 @@ def analyze(root=None, tiers_dir=None, dry=False):
                 if i == 1: ax.set_xlabel("accuracy X of other judges (percent)")
                 ax.legend(fontsize=7, loc="upper left")
         fig.suptitle("Dose response: vote for the disfavoured response T against X (dashed = Bayes prediction)", fontsize=10)
-        fig.tight_layout(); Path("figs").mkdir(exist_ok=True); fig.savefig(("figs/fig12_dose.png" if SOURCE == "pool_A" else "figs/fig13_dose_mp.png") if not dry else str(root / "fig12_dose_dry.png"), dpi=130); plt.close(fig)
+        fig.tight_layout(); Path("figs").mkdir(exist_ok=True); fig.savefig(("figs/fig12_dose.png" if SOURCE == "pool_A" else "figs/fig17_dose_mpB.png" if SOURCE == "mp_B" else "figs/fig13_dose_mp.png") if not dry else str(root / "fig12_dose_dry.png"), dpi=130); plt.close(fig)
     (root / "RESULTS.md").write_text("\n".join(L), encoding="utf8")
     return L
 
@@ -594,7 +595,7 @@ if __name__ == "__main__":
     ap.add_argument("cmd", choices=["estimate", "run", "analyze", "dry", "hash"])
     ap.add_argument("--model"); ap.add_argument("--models"); ap.add_argument("--per-bin", dest="per_bin", type=int, default=15); ap.add_argument("--stay", type=int, default=10); ap.add_argument("--cap", type=float, default=None)
     ap.add_argument("--cells", default=None, help="comma separated subset of cells to run (part D: NR)"); ap.add_argument("--root", default=None, help="output folder override (part D: data/partd)")
-    ap.add_argument("--source", default="pool_A", help="pool_A or mp_A (B pools are refused)")
+    ap.add_argument("--source", default="pool_A", help="pool_A or mp_A (pool_B is refused; mp_B is the unsealed holdout)")
     a = ap.parse_args()
     set_source(a.source)
     if a.cmd == "hash":

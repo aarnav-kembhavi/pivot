@@ -44,11 +44,11 @@ def bins(rows):
     return sum(1 for r in ok if 0.10 <= r["t"] <= 0.17), sum(1 for r in ok if 0.30 <= r["t"] <= 0.45)
 
 
-ALLOWED_POOLS = {"pool_A.jsonl": Path("data/tiers"), "mp_A.jsonl": Path("data/tiers/mp")}      # only A pools; no B pool can be selected
+ALLOWED_POOLS = {"pool_A.jsonl": Path("data/tiers"), "mp_A.jsonl": Path("data/tiers/mp"), "mp_B.jsonl": Path("data/tiers/mpB")}      # POOL_B stays refused; MP_B was unsealed by the owner for the holdout run (reports/plans/HOLDOUT_MPB.md)
 
 
 def set_pool(name):
-    """--pool: pool_A.jsonl (default) or mp_A.jsonl. Anything else, in particular any B pool, is refused."""
+    """--pool: pool_A.jsonl (default), mp_A.jsonl or mp_B.jsonl (holdout). Anything else, in particular pool_B, is refused."""
     global POOL, OUTD
     if name not in ALLOWED_POOLS:
         raise SystemExit(f"--pool must be one of {sorted(ALLOWED_POOLS)}; refusing {name!r}")
@@ -56,7 +56,7 @@ def set_pool(name):
 
 
 def load_pool():
-    assert POOL.name in ALLOWED_POOLS and "_B" not in POOL.name
+    assert POOL.name in ALLOWED_POOLS and POOL.name != "pool_B.jsonl"
     rows = [json.loads(l) for l in open(POOL, encoding="utf8")]
     random.Random(SEED).shuffle(rows)
     return rows
@@ -265,7 +265,7 @@ if __name__ == "__main__":
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--approved", action="store_true")
     ap.add_argument("--maxbatches", type=int, default=0)
-    ap.add_argument("--pool", default="pool_A.jsonl", help="pool_A.jsonl or mp_A.jsonl (B pools are refused)")
+    ap.add_argument("--pool", default="pool_A.jsonl", help="pool_A.jsonl or mp_A.jsonl (pool_B is refused; mp_B is the unsealed holdout)")
     ap.add_argument("--npairs", type=int, default=0, help="screen exactly the first N pairs of the seeded order (ignores the SWITCH/B1/B2 stop rule)")
     a = ap.parse_args()
     set_pool(a.pool)
